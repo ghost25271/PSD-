@@ -1381,16 +1381,16 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #panel h3[data-i18n=s_lp]::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l2.5-6 4 12 2.5-6H21'/%3E%3C/svg%3E")}
 #wn .wbr{font-size:20px;letter-spacing:.1em;text-align:center}
 
-/* Панель налаштувань: єдині відступи (--pg) між усіма рядками, кнопками й перемикачами, центровані назви, однакова висота заголовків */
-#panel{--pg:8px}
-#panel section{display:flex;flex-direction:column;gap:var(--pg);padding:0 13px 13px}
+/* Панель налаштувань: єдині відступи (--gp) між усіма рядками, кнопками й перемикачами, центровані назви, однакова висота заголовків */
+#panel{--gp:8px}
+#panel section{display:flex;flex-direction:column;gap:var(--gp);padding:0 13px 13px}
 #panel section>*{margin:0!important}
 #panel section>h3{position:relative;box-sizing:border-box;justify-content:center;gap:9px;min-height:46px;padding:0!important;font-size:14px;line-height:1.2}
 #panel section>h3::before{width:21px;height:21px}
 #panel section>h3::after{position:absolute;right:0;top:50%;transform:translateY(-50%);width:15px;height:15px;margin:0}
 #panel section>h3[data-pro]{min-height:46px;background:url(icons/premium.webp) no-repeat right 26px center/34px 34px}
 #panel label,#panel label.chk{margin:0}
-#panel .row,#panel .seg,#panel .hcr,#panel .pmr,#panel .cdr{gap:var(--pg)}
-#panel .srow{column-gap:var(--pg);row-gap:var(--pg)}
+#panel .row,#panel .seg,#panel .hcr,#panel .pmr,#panel .cdr{gap:var(--gp)}
+#panel .srow{column-gap:var(--gp);row-gap:var(--gp)}
 #panel .hint{margin:0}
 #pnav .cb svg{width:20px;height:20px}
