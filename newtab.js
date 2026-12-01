@@ -1924,3 +1924,10 @@ function qrShow(t) {
 }
 $('#qr-ok').onclick = () => $('#qr').close();
 $('#qr').addEventListener('click', e => { if (e.target.id === 'qr') $('#qr').close(); });
+
+/* ширина тексту заголовків розділів (+30px на іконку й проміжок) — для декоративних ліній по боках */
+(() => {
+  const fit = h => { const r = document.createRange(); r.selectNodeContents(h); const w = Math.ceil(r.getBoundingClientRect().width); if (w) h.style.setProperty('--tw', (w + 30) + 'px'); };
+  const ro = new ResizeObserver(es => es.forEach(e => fit(e.target))), mo = new MutationObserver(ms => ms.forEach(m => fit(m.target.nodeType === 1 ? m.target : m.target.parentElement)));
+  document.querySelectorAll('#panel section>h3').forEach(h => { ro.observe(h); mo.observe(h, { childList: true, characterData: true, subtree: true }); fit(h); });
+})();
