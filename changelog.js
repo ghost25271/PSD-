@@ -15,6 +15,10 @@
    ============================================================ */
 var CHANGELOG = [
   {
+    v: '1.102.1', d: '2026-12-03',
+    items: [['Повідомити про помилку', {uk:'Кнопку перенесено на верхню панель, поруч із таймером. З налаштувань її прибрано.', en:'The button moved to the top bar next to the timer and was removed from Settings.'}]],
+  },
+  {
     v: '1.102.0', d: '2026-12-03',
     items: [['Повідомити про помилку', {uk:'У Налаштуваннях → Загальні з’явилась кнопка: збирає лише технічні дані (версія, браузер, змінені налаштування, помилки) без посилань, назв плиток, імені й паролів. Ви бачите й можете змінити текст перед відправкою у Gmail, Telegram або GitHub.', en:'New button in Settings → General: collects only technical data (version, browser, changed settings, errors) with no links, tile names, name or passwords. You can review and edit the text before sending via Gmail, Telegram or GitHub.'}]],
   },

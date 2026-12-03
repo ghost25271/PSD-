@@ -776,7 +776,7 @@ const secOrder = secs => { const po = D.po || [], pos = s => { const i = po.inde
 /* ---------- Меню за категоріями: бокова панель категорій + секції вибраної категорії ---------- */
 const CI = p => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const CATS = [
-  ['cat_main', 's_lang s_ui s_data s_bug s_reset', CI('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>')],
+  ['cat_main', 's_lang s_ui s_data s_reset', CI('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>')],
   ['cat_tiles', 's_tpl s_tiles s_icons s_titles s_wpre s_wlay s_wcurve s_whover', CI('<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>')],
   ['cat_look', 's_themes s_bg', CI('<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.2-.5-1.3.3-2.3 1.6-2.3H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>')],
   ['cat_fx', 's_tilt s_pulse s_neon', CI('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>')],

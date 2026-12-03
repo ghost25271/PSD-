@@ -6,7 +6,7 @@
      gh   — репозиторій GitHub (Issues мають бути ввімкнені)
      mail — адреса Gmail, на яку приходять звіти (порожньо — користувач впише адресу сам)
      tg   — ім'я користувача/каналу в Telegram без @ (порожньо — користувач сам обере чат) */
-const REPORT_CFG = { gh: 'ghost25271/PSD-', mail: '', tg: '' };
+const REPORT_CFG = { gh: 'ghost25271/PSD-', mail: 'devsupportproject@gmail.com', tg: 'ghost' };
 
 const rpClean = s => String(s == null ? '' : s)
   .replace(/chrome-extension:\/\/[a-p]{32}\/?/g, '')                       // ідентифікатор розширення
