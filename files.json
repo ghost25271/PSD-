@@ -10,6 +10,7 @@
  "changelog.js",
  "upd.js",
  "qrcode.js",
+ "report.js",
  "popup.html",
  "popup.js",
  "panic.js",

@@ -115,6 +115,9 @@
       <input type="file" id="impf" accept="application/json" hidden>
       <div class="row"><button type="button" id="lnk" data-i18n="b_links"></button></div>
     </section>
+    <section><h3 data-i18n="s_bug"></h3>
+      <div class="row"><button type="button" id="bugbtn" data-i18n="bug_btn"></button></div>
+    </section>
     <section><h3 data-i18n="s_reset"></h3>
       <div class="row"><button type="button" id="pwrst" data-i18n="pw_reset"></button></div>
       <div class="row"><button type="button" id="rst" data-i18n="rst"></button></div>
@@ -264,6 +267,15 @@
   <canvas id="qr-c" width="264" height="264"></canvas>
   <p id="qr-u"></p>
   <div class="mxb"><button type="button" id="qr-ok" data-i18n="close"></button></div>
+</dialog>
+<dialog id="rp">
+  <div class="mxh"><span>// BUG REPORT</span><button type="button" id="rp-x" aria-label="×">×</button></div>
+  <h3 data-i18n="bug_t"></h3>
+  <input type="text" id="rp-s" maxlength="90" autocomplete="off" data-i18n-ph="bug_sum">
+  <textarea id="rp-d" rows="4" maxlength="1500" data-i18n-ph="bug_desc"></textarea>
+  <details><summary data-i18n="bug_data"></summary><p class="rpn" data-i18n="bug_priv"></p><textarea id="rp-i" rows="9" spellcheck="false"></textarea></details>
+  <div class="rpb"><button type="button" data-send="gm">Gmail</button><button type="button" data-send="tg">Telegram</button><button type="button" data-send="gh">GitHub</button><button type="button" data-send="copy" data-i18n="bug_copy"></button></div>
+  <div id="rp-n" role="status"></div>
 </dialog>
 <dialog id="mx">
   <h3>Power Speed Dial ++</h3>

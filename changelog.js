@@ -15,6 +15,10 @@
    ============================================================ */
 var CHANGELOG = [
   {
+    v: '1.102.0', d: '2026-12-03',
+    items: [['Повідомити про помилку', {uk:'У Налаштуваннях → Загальні з’явилась кнопка: збирає лише технічні дані (версія, браузер, змінені налаштування, помилки) без посилань, назв плиток, імені й паролів. Ви бачите й можете змінити текст перед відправкою у Gmail, Telegram або GitHub.', en:'New button in Settings → General: collects only technical data (version, browser, changed settings, errors) with no links, tile names, name or passwords. You can review and edit the text before sending via Gmail, Telegram or GitHub.'}]],
+  },
+  {
     v: '1.101.8', d: '2026-12-01',
     items: [['Налаштування', 'Додано декоративні лінії по боках назв розділів.']],
   },
