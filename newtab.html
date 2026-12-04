@@ -85,9 +85,8 @@
       <p class="hint" id="pm-st" data-show="prm&pmt=real"></p>
     </section>
     <section><h3 data-pro data-i18n="s_lp"></h3>
-      <div class="hcr"><label class="chk sw"><input type="checkbox" data-k="lpb" role="switch"><i></i><b></b></label><p class="hint" data-i18n="lp_b"></p></div>
-      <p class="hint" data-i18n="lp_d"></p>
-      <label><span data-i18n="lp_w"></span> <select data-k="lpw" data-seg data-lbl="lp_w_"><option value="m"></option><option value="7"></option><option value="30"></option></select></label>
+      <div class="hcr"><label class="chk sw"><input type="checkbox" data-k="lpb" role="switch"><i></i><b></b></label><p class="hint" data-i18n="lp_d"></p></div>
+      <label class="nolbl"><select data-k="lpw" data-seg data-lbl="lp_w_"><option value="7"></option><option value="30"></option></select></label>
       <div class="pmr"><button type="button" id="lp-scan" data-i18n="lp_scan"></button><button type="button" id="lp-res"></button></div>
     </section>
     <section><h3 data-i18n="s_themes"></h3>
@@ -101,13 +100,12 @@
     </section>
     <section><h3 data-i18n="s_bg"></h3>
       <label><span data-i18n="l_bt"></span> <select data-k="bt" data-seg><option value="color" data-i18n="o_bt_color"></option><option value="gradient" data-i18n="o_bt_gradient"></option><option value="image" data-i18n="image"></option></select></label>
-      <label><span data-i18n="l_c1"></span> <input type="color" data-k="c1"></label>
+      <label class="o-nimg"><span data-i18n="l_c1"></span> <input type="color" data-k="c1"></label>
       <label class="o-gradient"><span data-i18n="l_c2"></span> <input type="color" data-k="c2"></label>
       <div class="o-image">
-        <label><span data-i18n="image"></span> <input type="file" id="bgfile" accept="image/*"></label>
+        <div class="row"><input type="file" id="bgfile" accept="image/*" hidden><button type="button" id="bgpick" data-i18n="b_choose"></button><button type="button" id="bgrm" data-i18n="bgrm"></button></div>
         <label><span data-i18n="blur"></span> <input type="range" data-k="blur" min="0" max="30"><output class="pv"></output></label>
         <label><span data-i18n="l_dim"></span> <input type="range" data-k="dim" min="0" max="0.8" step="0.05"><output class="pv"></output></label>
-        <div class="row"><button type="button" id="bgrm" data-i18n="bgrm"></button></div>
       </div>
     </section>
     <section><h3 data-i18n="s_data"></h3>

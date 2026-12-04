@@ -60,7 +60,7 @@ input[type=file]{max-width:160px}
 input:not([type]),input[type=number],select{background:#2a2e37;color:#fff;border:1px solid #3a3f4b;border-radius:6px;padding:6px 8px;min-width:0}
 input[type=number]{width:64px}
 input[type=color]{width:44px;height:28px;padding:0;border:0;background:none}
-#panel:not([data-bt=gradient]) .o-gradient,#panel:not([data-bt=image]) .o-image{display:none}
+#panel[data-bt=image] .o-nimg,#panel:not([data-bt=gradient]) .o-gradient,#panel:not([data-bt=image]) .o-image{display:none}
 button{color:#fff;background:#2f3440;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
 button:hover{background:#3b4150}
 button.pri{background:#3d7be0}button.pri:hover{background:#4f8ced}
@@ -1421,3 +1421,9 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 
 #bugbtn{position:absolute;right:208px;top:8px;width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;color:#fff;background:rgba(255,255,255,.1);cursor:pointer;transition:background .15s,box-shadow .15s}
 #bugbtn:hover{background:rgba(255,184,0,.22);color:#ffd36b;box-shadow:0 0 14px rgba(255,184,0,.5)}
+
+/* Випадні меню в рядках з назвою — від початку доріжки повзунка до кінця значення (46% доріжка + проміжок 10px + 38px значення) */
+#panel label:has(>select:not([data-seg])){grid-template-columns:minmax(0,1fr) calc(46% + 48px)}
+#panel label>select:not(.wide){width:100%;min-width:0;max-width:none;margin-left:0;text-align:center;text-align-last:center}
+
+#panel label.nolbl>span{display:none}

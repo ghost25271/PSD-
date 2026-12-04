@@ -21,7 +21,7 @@ const DEF = () => ({
     neon: true, nc: '#000000', nt: 2, nb: 'off', tr: 8, trv: 2, tg: 18, tcl: '#ff5900',
     pe: true, pm: 'ripple', ps: 4, pq: 'linear', pd: 'normal', pz: 18, pt: 2, pk: 1, pl: 40, pg: 6, pi: 1, pc: '#ea430b', pr: false, prv: 10,
     tilt: true, tm: 10, ts: 1.03, glare: true, rm: false, ta: true,
-    sb: true, st: true, pnc: true, prm: false, lpw: 'm', lpb: true, pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
+    sb: true, st: true, pnc: true, prm: false, lpw: '7', lpb: true, pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
     tpl: 'flat', sc: 100, wver: 5, ic: 'google', icv: true, ics: 25, icl: 24, icver: 2, tpb: 'flat', ...WALL_DEF },
   p: [{ id: 'p1', name: L('p_home'), t: [mk('YouTube', 'https://www.youtube.com'), mk(L('eng_wiki'), 'https://' + LANG + '.wikipedia.org'), mk('GitHub', 'https://github.com'),
     mk('Alerts', 'https://alerts.in.ua/'), mk('VirusTotal', 'https://www.virustotal.com/gui/home/upload'), mk('DeepL', 'https://www.deepl.com/uk/translator'), mk('Old.m.ua', 'https://old.m.ua/ua/'), mk('Facebook', 'https://www.facebook.com/?locale=uk_UA'),
@@ -34,6 +34,7 @@ const DEF = () => ({
 // Розмір назви раніше брався з fs, тому для старих даних tfs = fs.
 const fixS = s => {
   s = s || {}; const o = { ...DEF().s, tfs: s.fs ?? 13, ...s };
+  if (o.lpw !== '7' && o.lpw !== '30') o.lpw = '7';   // режим «вручну» прибрано: автоперевірка щотижня або щомісяця
   o.lay = 'cat'; o.lv2 = 1; if (!o.hcv) { o.hcw = 'm'; o.hsw = 'm'; o.hcv = 1; } if (!o.hcv2) { for (const k of ['hcw', 'hsw']) { if (o[k] === 's') o[k] = 'c'; else if (o[k] === '360') o[k] = 'm'; } o.hcv2 = 1; } o.hs = !!o.hs; if (!Array.isArray(o.hcl)) o.hcl = []; delete o.hco;   // 1.91: головний вигляд меню — категорії (один раз; далі вибір користувача зберігається)
   delete o.vst; delete o.ach; delete o.achs;   // рейтинг і досягнення прибрано
   if (s.pn) o.pc = s.nc || o.nc; delete o.pn;   // «колір анімації» прибрано: беремо колір неону один раз
@@ -1545,6 +1546,7 @@ $('#bgfile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   const id = await saveImg(f, 1920, 0.82); freeImg(D.s.bi); D.s.bi = id; D.s.bt = 'image'; sync(); applyS(); save();
 };
+$('#bgpick').onclick = () => $('#bgfile').click();
 $('#bgrm').onclick = () => { freeImg(D.s.bi); D.s.bi = null; D.s.bt = 'gradient'; sync(); applyS(); save(); };
 $('#pdef').onclick = () => {
   const d = DEF().s; Object.keys(d).forEach(k => { if (k[0] === 'p') D.s[k] = d[k]; });
