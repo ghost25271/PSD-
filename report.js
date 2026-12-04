@@ -46,10 +46,11 @@ async function rpCollect() {
 }
 
 const rpEnc = encodeURIComponent;
+const rpTg = () => String(REPORT_CFG.tg || '').trim().replace(/^(?:https?:\/\/)?(?:t\.me|telegram\.me)\//i, '').replace(/^@+/, '').replace(/[/?#].*$/, '');   // приймає ghost, @ghost і https://t.me/ghost
 const rpUrl = {
   gh: (ti, bo) => 'https://github.com/' + REPORT_CFG.gh + '/issues/new?title=' + rpEnc(ti) + '&body=' + rpEnc(bo),
   gm: (ti, bo) => 'https://mail.google.com/mail/?view=cm&fs=1&to=' + rpEnc(REPORT_CFG.mail) + '&su=' + rpEnc(ti) + '&body=' + rpEnc(bo),
-  tg: (ti, bo) => REPORT_CFG.tg ? 'https://t.me/' + rpEnc(REPORT_CFG.tg) : 'https://t.me/share/url?url=' + rpEnc(' ') + '&text=' + rpEnc(ti + '\n\n' + bo)
+  tg: (ti, bo) => rpTg() ? (/^\d{5,}$/.test(rpTg()) ? 'tg://user?id=' + rpTg() : 'https://t.me/' + rpEnc(rpTg())) : 'https://t.me/share/url?url=' + rpEnc(' ') + '&text=' + rpEnc(ti + '\n\n' + bo)
 };
 const RP_LIM = { gh: 6000, gm: 1800, tg: 3500 };   // безпечні довжини адреси/тексту для кожного сервісу
 
@@ -63,8 +64,8 @@ async function rpSend(kind) {
   const note = $('#rp-n');
   if (kind === 'copy') { note.textContent = copied ? L('bug_copied') : ''; return; }
   const cut = (x, n) => x.length > n ? x.slice(0, n) + '\n…' : x;
-  window.open(rpUrl[kind](ti, kind === 'tg' && REPORT_CFG.tg ? '' : cut(full, RP_LIM[kind])), '_blank', 'noopener');
-  note.textContent = (kind === 'tg' && REPORT_CFG.tg) || full.length > RP_LIM[kind] ? L('bug_paste') : '';
+  window.open(rpUrl[kind](ti, kind === 'tg' && rpTg() ? '' : cut(full, RP_LIM[kind])), '_blank', 'noopener');
+  note.textContent = (kind === 'tg' && rpTg()) || full.length > RP_LIM[kind] ? L('bug_paste') : '';
 }
 
 async function rpOpen() {
