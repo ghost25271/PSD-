@@ -1814,19 +1814,23 @@ async function updRun() {
     if (mf.name !== chrome.runtime.getManifest().name || mf.version !== cur) { await idb('del', 'dir').catch(() => { }); throw new Error('wrong'); }
     await idb('set', 'dir', h).catch(() => { });
     const list = await (await fetch(UPD_BASE + 'files.json?t=' + Date.now(), { cache: 'no-store' })).json();
-    const files = [];
-    for (const p of list) { const r = await fetch(UPD_BASE + p + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('dl'); files.push([p, await r.blob()]); }   // спершу все завантажуємо, і лише потім пишемо
+    const files = [], n = list.length, g = $('#upg'), bar = $('#upg-i'), step = (name, txt, k) => { $('#upg-f').textContent = name; $('#upg-s').textContent = txt; bar.style.width = (k / (2 * n) * 100).toFixed(1) + '%'; };
+    g.oncancel = e => e.preventDefault(); step('', L('upd_dl', 0, n), 0); g.showModal();   // індикатор: спершу завантаження, потім запис (разом 2n кроків)
+    for (const [i, p] of list.entries()) { step(p, L('upd_dl', i + 1, n), i); const r = await fetch(UPD_BASE + p + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('dl'); files.push([p, await r.blob()]); }   // спершу все завантажуємо, і лише потім пишемо
     files.sort((a, b) => (a[0] === 'manifest.json') - (b[0] === 'manifest.json'));
-    for (const [p, blob] of files) {
+    for (const [i, [p, blob]] of files.entries()) {
+      step(p, L('upd_wr', i + 1, n), n + i);
       const parts = p.split('/'), name = parts.pop(); let d = h;
       for (const s of parts) d = await d.getDirectoryHandle(s, { create: true });
       const w = await (await d.getFileHandle(name, { create: true })).createWritable(); await w.write(blob); await w.close();
     }
+    step('', L('upd_wr', n, n), 2 * n); await new Promise(r => setTimeout(r, 500)); g.close();
     await chrome.storage.local.remove('updv');
     await mxAlert(L('upd_ok', v));
     try { const tb = await chrome.tabs.getCurrent(); await chrome.storage.local.set({ updre: tb ? tb.id : 0 }); } catch (e) { }
     chrome.runtime.reload();
   } catch (e) {
+    $('#upg').close();
     if (e && e.name === 'AbortError') { /* користувач закрив вибір папки */ } else await mxAlert(L(e && e.message === 'wrong' ? 'upd_wrong' : 'upd_fail'));
   }
   updBusy = false; document.body.classList.remove('updb');

@@ -1441,3 +1441,12 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #mx-x:hover{background:rgba(255,77,94,.22)}
 #mx .mxb:has(#mx-ok[hidden]){display:none}
 #mx-x:focus-visible{outline:0}
+
+/* Індикатор оновлення */
+#upg{width:min(520px,92vw);padding:20px 24px 24px;border:1px solid #00ff41;border-radius:6px;color:#00ff41;font-family:'Courier New',ui-monospace,monospace;background:rgba(0,10,2,.97);box-shadow:0 0 26px rgba(0,255,65,.4)}
+#upg::backdrop{background:rgba(0,0,0,.75)}
+#upg h3{margin:0 0 14px;padding-bottom:8px;border-bottom:1px dashed rgba(0,255,65,.5);font:800 20px/1.1 'Courier New',monospace;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 10px #00ff41}
+#upg-f{min-height:1.3em;font-size:15px;font-weight:700;color:#b6ffc8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#upg-s{margin:4px 0 12px;font-size:12px;opacity:.8}
+#upg .upgb{height:8px;border-radius:4px;background:rgba(0,255,65,.15);overflow:hidden}
+#upg-i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#00ff41,#b44dff);box-shadow:0 0 10px rgba(0,255,65,.7);transition:width .25s ease-out}
