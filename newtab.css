@@ -1276,7 +1276,7 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #bl .lpr:hover .lpa button{opacity:1}
 #bl .lpr .lpa button:hover{background:#00ff41;color:#001a06}
 
-#upn{position:fixed;left:16px;top:62px;z-index:45;max-width:260px;padding:9px 30px 9px 12px;border:1px solid rgba(0,255,65,.75);border-radius:6px;background:rgba(0,14,5,.93);color:#00ff41;font-family:"Courier New",Consolas,monospace;cursor:pointer;box-shadow:0 0 16px rgba(0,255,65,.4),inset 0 0 12px rgba(0,255,65,.08);animation:upnin .35s ease-out}
+#upn{position:fixed;left:180px;top:8px;z-index:45;max-width:260px;padding:9px 30px 9px 12px;border:1px solid rgba(0,255,65,.75);border-radius:6px;background:rgba(0,14,5,.93);color:#00ff41;font-family:"Courier New",Consolas,monospace;cursor:pointer;box-shadow:0 0 16px rgba(0,255,65,.4),inset 0 0 12px rgba(0,255,65,.08);animation:upnin .35s ease-out}
 #upn[hidden]{display:none}
 #upn .upk{display:block;font-size:10px;letter-spacing:.18em;opacity:.65}
 #upn b{display:block;margin-top:3px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 8px rgba(0,255,65,.8);white-space:nowrap;overflow:hidden;animation:upnt 1s steps(22) .2s both}

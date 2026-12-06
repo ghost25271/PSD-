@@ -143,6 +143,7 @@ const TR = {
 
   s_pulse: ["Ефекти", "Effects", "Effetti", "Effekte", "Effets", "Efectos", "エフェクト", "Effecten"],
   c_hover: ["Показувати при наведенні", "Show on hover", "Mostra al passaggio", "Bei Mouse-over anzeigen", "Afficher au survol", "Mostrar al pasar el ratón", "ホバー時に表示", "Tonen bij hover"],
+  c_hover2: ["Показувати колір контура плитки при наведенні", "Show tile outline colour on hover", "Mostra il colore del contorno del riquadro al passaggio", "Konturfarbe der Kachel bei Mouse-over anzeigen", "Afficher la couleur du contour de la tuile au survol", "Mostrar el color del contorno del mosaico al pasar el ratón", "ホバー時にタイルの輪郭の色を表示", "Contourkleur van de tegel tonen bij hover"],
   l_pm: ["Стиль", "Style", "Stile", "Stil", "Style", "Estilo", "スタイル", "Stijl"],
   dn_s1: ["Замовлення", "Order", "Ordine", "Bestellung", "Commande", "Pedido", "注文", "Bestelling"],
   dn_s2: ["Оплата", "Payment", "Pagamento", "Zahlung", "Paiement", "Pago", "支払い", "Betaling"],
