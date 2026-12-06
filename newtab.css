@@ -1427,3 +1427,7 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #panel label>select:not(.wide){width:100%;min-width:0;max-width:none;margin-left:0;text-align:center;text-align-last:center}
 
 #panel label.nolbl>span{display:none}
+
+/* Вікно підтвердження оновлення: текст на крок більший, номери версій червоно-фіолетові */
+#mx p.upq{font-size:15px}
+#mx .mxv{font-weight:800;background:linear-gradient(90deg,#ff3b5c,#b44dff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 5px rgba(200,60,200,.55))}

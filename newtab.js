@@ -380,7 +380,9 @@ function unApply() {
 function mx(msg, o = {}) {
   return new Promise(res => {
     const d = $('#mx'), i = $('#mx-i'), ok = $('#mx-ok'); let r = null;
-    $('#mx-m').textContent = msg; i.hidden = !o.input; i.type = o.pw ? 'password' : 'text'; i.value = o.def || '';
+    const mm = $('#mx-m'); mm.textContent = ''; mm.classList.toggle('upq', !!o.hl);
+    if (o.hl) { msg.split(new RegExp('(' + o.hl.map(x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')')).forEach(t => { if (o.hl.map(String).includes(t)) { const s = document.createElement('span'); s.className = 'mxv'; s.textContent = t; mm.append(s); } else mm.append(t); }); } else mm.textContent = msg;
+    i.hidden = !o.input; i.type = o.pw ? 'password' : 'text'; i.value = o.def || '';
     const valid = () => !o.input || (o.valid ? o.valid(o.pw ? i.value : i.value.trim()) : i.value.trim().length > 0);
     const sync = () => { ok.disabled = !valid(); }; sync(); i.oninput = sync;
     d.onclose = () => res(r);
@@ -1803,7 +1805,7 @@ async function updRun() {
   if (!v) { const r = await chrome.runtime.sendMessage({ t: 'upd-check' }).catch(() => null); if (r === null || r === undefined) return mxAlert(L('upd_err')); if (!r) return mxAlert(L('upd_no', cur)); v = r; }
   if (!window.showDirectoryPicker) return mxAlert(L('upd_nofs'));
   let h = null; try { h = await idb('get', 'dir'); } catch (e) { }
-  if (!(await mx(L(h ? 'upd_ask' : 'upd_ask1', cur, v)))) return;
+  if (!(await mx(L(h ? 'upd_ask' : 'upd_ask1', cur, v), { hl: [cur, v] }))) return;
   updBusy = true; document.body.classList.add('updb');
   try {
     if (h && (await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') h = null;
