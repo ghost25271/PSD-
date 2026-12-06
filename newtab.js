@@ -26,7 +26,7 @@ const DEF = () => ({
   p: [{ id: 'p1', name: L('p_home'), t: [mk('YouTube', 'https://www.youtube.com'), mk(L('eng_wiki'), 'https://' + LANG + '.wikipedia.org'), mk('GitHub', 'https://github.com'),
     mk('Alerts', 'https://alerts.in.ua/'), mk('VirusTotal', 'https://www.virustotal.com/gui/home/upload'), mk('DeepL', 'https://www.deepl.com/uk/translator'), mk('Old.m.ua', 'https://old.m.ua/ua/'), mk('Facebook', 'https://www.facebook.com/?locale=uk_UA'),
     mk('Gmail', 'https://mail.google.com/mail/u/0/#inbox'), mk('Дизайн-ресурси', 'https://newmedia.ua/thematic-compilation-uk/55-bezkoshtovnykh-resursiv-dlya-dyzayneriv/'), mk('InvisTools', 'https://invistools.com/uk/'), mk('Ghost Web', 'https://radishevsky.wixsite.com/ghostweb'), mk('Епіцентр', 'https://epicentrk.ua/'),
-    mk('Google Maps', 'https://www.google.com/maps'), mk('Google Drive', 'https://drive.google.com'), mk('Claude', 'https://claude.ai'), mk('Telegram', 'https://web.telegram.org'), mk('NFSU2', 'https://nfsu2.xyz/'), mk('Arena of Champions', 'https://arenaofchampions.live/')] },
+    mk('Google Maps', 'https://www.google.com/maps'), mk('Google Drive', 'https://drive.google.com'), mk('Claude', 'https://claude.ai'), mk('Telegram', 'https://web.telegram.org'), mk('NFSU2', 'https://nfsu2.xyz/'), mk('SoundCloud', 'https://soundcloud.com/'), mk('DayToday', 'https://daytoday.ua/'), mk('Speedtest', 'https://speedtest.net.ua/'), mk('Погода і радар', 'https://www.pogodairadar.com.ua/')] },
     ...[2, 3, 4, 5].map(n => ({ id: 'p' + n, name: L('p_home').replace('1', n), t: [] }))],
   cur: 'p1'
 });
@@ -58,7 +58,8 @@ const fixS = s => {
   ['d3z', 'd3a', 'd3g', 'cols', 'rows'].forEach(k => delete o[k]); return o;   // «Розкладку» прибрано: старі cols/rows більше не діють
 };
 const fixD = d => { d.s = fixS(d.s); delete d.pa; const mg = ts => (ts || []).forEach(t => { if (t.shot && t.img && !t.si) { t.si = t.img; t.img = null; t.fill = false; t.dm = 'shot'; } if (t.t) mg(t.t); }); (d.p || []).forEach(p => mg(p.t));   // знімок сторінки тепер зберігається окремо від власної іконки
-   if (!d.m172 && d.p && d.p[0]) { d.m172 = 1; const all = []; (function w(ts) { (ts || []).forEach(t => { if (t.url) all.push(t.url); if (t.t) w(t.t); }); })(d.p.flatMap(p => p.t)); for (const [n, u] of [['NFSU2', 'https://nfsu2.xyz/'], ['Arena of Champions', 'https://arenaofchampions.live/']]) if (!all.includes(u)) d.p[0].t.push(mk(n, u)); }   // одноразово додає нові типові посилання
+   if (!d.m172 && d.p && d.p[0]) { d.m172 = 1; const all = []; (function w(ts) { (ts || []).forEach(t => { if (t.url) all.push(t.url); if (t.t) w(t.t); }); })(d.p.flatMap(p => p.t)); for (const [n, u] of [['NFSU2', 'https://nfsu2.xyz/']]) if (!all.includes(u)) d.p[0].t.push(mk(n, u)); }   // одноразово додає нові типові посилання
+   if (!d.m175 && d.p && d.p[0]) { d.m175 = 1; const all = []; (function w(ts) { (ts || []).forEach(t => { if (t.url) all.push(t.url); if (t.t) w(t.t); }); })(d.p.flatMap(p => p.t)); for (const [n, u] of [['SoundCloud', 'https://soundcloud.com/'], ['DayToday', 'https://daytoday.ua/'], ['Speedtest', 'https://speedtest.net.ua/'], ['Погода і радар', 'https://www.pogodairadar.com.ua/']]) if (!all.includes(u)) d.p[0].t.push(mk(n, u)); d.p.forEach(p => { p.t = p.t.filter(t => t.url !== 'https://arenaofchampions.live/'); }); }   // одноразово: нові типові сайти, прибрано Arena of Champions
    d.themes = Array.isArray(d.themes) ? d.themes : []; d.engines = Array.isArray(d.engines) ? d.engines : []; splitPages(d); return d; };
 // Ліміт плиток на сторінці (20 — клас., 15 — 3D-стіна): надлишок переноситься на сторінки-продовження, нічого не видаляється
 let limHit = 0;
