@@ -381,7 +381,7 @@ function unApply() {
 function mx(msg, o = {}) {
   return new Promise(res => {
     const d = $('#mx'), i = $('#mx-i'), ok = $('#mx-ok'); let r = null;
-    const mm = $('#mx-m'); mm.textContent = ''; mm.classList.toggle('upq', !!o.hl);
+    const mm = $('#mx-m'); mm.textContent = ''; $('#mx-x').hidden = !o.info; ok.hidden = !!o.info; $('#mx-x').onclick = () => d.close(); mm.classList.toggle('upq', !!o.hl);
     if (o.hl) { msg.split(new RegExp('(' + o.hl.map(x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')')).forEach(t => { if (o.hl.map(String).includes(t)) { const s = document.createElement('span'); s.className = 'mxv'; s.textContent = t; mm.append(s); } else mm.append(t); }); } else mm.textContent = msg;
     i.hidden = !o.input; i.type = o.pw ? 'password' : 'text'; i.value = o.def || '';
     const valid = () => !o.input || (o.valid ? o.valid(o.pw ? i.value : i.value.trim()) : i.value.trim().length > 0);
@@ -1802,7 +1802,7 @@ async function updRun() {
   const cur = chrome.runtime.getManifest().version;
   if (UPD_BASE.includes('YOUR_')) return mxAlert(L('upd_cfg'));
   let v = (await chrome.storage.local.get('updv')).updv;
-  if (!v) { const r = await chrome.runtime.sendMessage({ t: 'upd-check' }).catch(() => null); if (r === null || r === undefined) return mxAlert(L('upd_err')); if (!r) return mx(L('upd_no', cur), { hl: [cur] }); v = r; }
+  if (!v) { const r = await chrome.runtime.sendMessage({ t: 'upd-check' }).catch(() => null); if (r === null || r === undefined) return mxAlert(L('upd_err')); if (!r) { const cl = typeof CHANGELOG !== 'undefined' && CHANGELOG.find(x => x.v === cur), dt = cl && cl.d ? new Date(cl.d + 'T12:00').toLocaleDateString(LANG, { day: 'numeric', month: 'long', year: 'numeric' }) : ''; return mx(L('upd_no', cur) + (dt ? '\n' + L('upd_dt', dt) : ''), { hl: dt ? [cur, dt] : [cur], info: 1 }); } v = r; }
   if (!window.showDirectoryPicker) return mxAlert(L('upd_nofs'));
   let h = null; try { h = await idb('get', 'dir'); } catch (e) { }
   if (!(await mx(L(h ? 'upd_ask' : 'upd_ask1', cur, v), { hl: [cur, v] }))) return;

@@ -1432,3 +1432,12 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #mx p.upq{font-size:15px}
 #mx .mxv{font-weight:800;background:linear-gradient(90deg,#ff3b5c,#b44dff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 5px rgba(200,60,200,.55))}
 #upn .mxv{font-weight:800;background:linear-gradient(90deg,#ff3b5c,#b44dff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 5px rgba(200,60,200,.55))}
+
+/* Вікно-повідомлення без підтвердження: хрестик як у вікні донату, дата з нового рядка */
+#mx p.upq{white-space:pre-line}
+#mx-x{position:absolute;right:12px;top:12px;width:30px;height:30px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;color:#ff4d5e;background:rgba(255,255,255,.1);cursor:pointer;transition:background .15s}
+#mx-x[hidden]{display:none}
+#mx-x svg{display:block}
+#mx-x:hover{background:rgba(255,77,94,.22)}
+#mx .mxb:has(#mx-ok[hidden]){display:none}
+#mx-x:focus-visible{outline:0}
