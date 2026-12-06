@@ -1791,7 +1791,7 @@ var updX = '', updV = '';
 const updMark = v => {
   updV = v || ''; document.body.classList.toggle('upd', !!v);
   const n = $('#upn'); n.hidden = !v || updX === v;
-  if (v) { $('#upn-t').textContent = L('upd_n'); $('#upn-s').textContent = L('upd_n2', v); }
+  if (v) { $('#upn-t').textContent = L('upd_n'); const s = $('#upn-s'); s.textContent = ''; L('upd_n2', v).split(v).forEach((t, i) => { if (i) { const e = document.createElement('span'); e.className = 'mxv'; e.textContent = v; s.append(e); } s.append(t); }); }
 };
 const updPoll = () => chrome.storage.local.get(['updv', 'updt', 'updx']).then(r => { updX = r.updx || ''; updMark(r.updv); if (Date.now() - (r.updt || 0) > 6e5) chrome.runtime.sendMessage({ t: 'upd-check' }).catch(() => { }); });
 updPoll(); document.addEventListener('visibilitychange', () => { if (!document.hidden) updPoll(); });   // повернулися на вкладку — перевіряємо, чи не вийшла нова версія

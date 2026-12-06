@@ -1281,7 +1281,7 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #upn .upk{display:block;font-size:10px;letter-spacing:.18em;opacity:.65}
 #upn b{display:block;margin-top:3px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 8px rgba(0,255,65,.8);white-space:nowrap;overflow:hidden;animation:upnt 1s steps(22) .2s both}
 #upn b::after{content:"_";margin-left:2px;animation:upnb 1s steps(1) infinite}
-#upn small{display:block;margin-top:4px;font-size:11px;opacity:.75}
+#upn small{display:block;margin-top:4px;font-size:12px;color:rgba(0,255,65,.75)}
 #upn:hover{background:rgba(0,40,12,.95);box-shadow:0 0 22px rgba(0,255,65,.65),inset 0 0 12px rgba(0,255,65,.12)}
 #upn #upn-x{position:absolute;right:6px;top:6px;width:18px;height:18px;padding:0;border:0;border-radius:3px;background:transparent;color:#00ff41;font:inherit;font-size:14px;line-height:1;cursor:pointer;opacity:.6}
 #upn #upn-x:hover{opacity:1;background:#ff3b3b;color:#fff}
@@ -1431,3 +1431,4 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 /* Вікно підтвердження оновлення: текст на крок більший, номери версій червоно-фіолетові */
 #mx p.upq{font-size:15px}
 #mx .mxv{font-weight:800;background:linear-gradient(90deg,#ff3b5c,#b44dff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 5px rgba(200,60,200,.55))}
+#upn .mxv{font-weight:800;background:linear-gradient(90deg,#ff3b5c,#b44dff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 5px rgba(200,60,200,.55))}
