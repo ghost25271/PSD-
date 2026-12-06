@@ -79,15 +79,15 @@
     </section>
     <section><h3 data-pro data-i18n="s_prot"></h3>
       <div class="hcr"><label class="chk sw"><input type="checkbox" data-k="prm" role="switch"><i></i><b></b></label><p class="hint" data-i18n="pm_h"></p></div>
-      <label data-show="prm"><span data-i18n="pm_tl"></span> <select data-k="pmt" data-seg data-lbl="pm_t_"><option value="fake"></option><option value="real"></option></select></label>
-      <label data-show="prm"><span data-i18n="pm_per"></span> <select data-k="pmi" data-seg data-lbl="pm_i"><option value="1"></option><option value="3"></option><option value="5"></option><option value="15"></option><option value="30"></option><option value="60"></option></select></label>
+      <label class="sgr" data-show="prm"><span data-i18n="pm_tl"></span> <select data-k="pmt" data-seg data-lbl="pm_t_"><option value="fake"></option><option value="real"></option></select></label>
+      <label class="sgr" data-show="prm"><span data-i18n="pm_per"></span> <select data-k="pmi" data-seg data-lbl="pm_i"><option value="1"></option><option value="5"></option><option value="30"></option><option value="60"></option></select></label>
       <div class="pmr" data-show="prm"><button type="button" id="pm-code" data-show="pmt=real" data-i18n="pm_code"></button><button type="button" id="pm-now" data-i18n="pm_now"></button></div>
       <p class="hint" id="pm-st" data-show="prm&pmt=real"></p>
     </section>
     <section><h3 data-pro data-i18n="s_lp"></h3>
       <div class="hcr"><label class="chk sw"><input type="checkbox" data-k="lpb" role="switch"><i></i><b></b></label><p class="hint" data-i18n="lp_d"></p></div>
-      <label class="nolbl"><select data-k="lpw" data-seg data-lbl="lp_w_"><option value="7"></option><option value="30"></option></select></label>
-      <div class="pmr"><button type="button" id="lp-scan" data-i18n="lp_scan"></button><button type="button" id="lp-res"></button></div>
+      <div class="lp4"><label class="nolbl"><select data-k="lpw" data-seg data-lbl="lp_w_"><option value="7"></option><option value="30"></option></select></label>
+      <div class="pmr"><button type="button" id="lp-scan" data-i18n="lp_scan"></button><button type="button" id="lp-res"></button></div></div>
     </section>
     <section><h3 data-i18n="s_themes"></h3>
       <select id="theme" class="wide"></select>
@@ -109,9 +109,8 @@
       </div>
     </section>
     <section><h3 data-i18n="s_data"></h3>
-      <div class="row"><button type="button" id="exp" data-i18n="exp"></button><button type="button" id="imp" data-i18n="imp"></button></div>
+      <div class="row"><button type="button" id="exp" data-i18n="exp"></button><button type="button" id="imp" data-i18n="imp"></button><button type="button" id="lnk" data-i18n="b_links"></button></div>
       <input type="file" id="impf" accept="application/json" hidden>
-      <div class="row"><button type="button" id="lnk" data-i18n="b_links"></button></div>
     </section>
     <section><h3 data-i18n="s_reset"></h3>
       <div class="row"><button type="button" id="pwrst" data-i18n="pw_reset"></button></div>

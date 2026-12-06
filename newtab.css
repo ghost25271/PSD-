@@ -1450,3 +1450,12 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #upg-s{margin:4px 0 12px;font-size:12px;opacity:.8}
 #upg .upgb{height:8px;border-radius:4px;background:rgba(0,255,65,.15);overflow:hidden}
 #upg-i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#00ff41,#b44dff);box-shadow:0 0 10px rgba(0,255,65,.7);transition:width .25s ease-out}
+
+/* Пульс: усі чотири кнопки в одному ряду */
+#panel .lp4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gp)}
+#panel .lp4 label,#panel .lp4 .seg,#panel .lp4 .pmr{display:contents}
+#panel .lp4 button{min-width:0;padding-left:4px;padding-right:4px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Режим Щит: підпис ліворуч, кнопки навпроти нього (від початку доріжки повзунка до краю) */
+#panel label.sgr.sg{display:grid;grid-template-columns:minmax(100px,24%) minmax(0,1fr);align-items:center;gap:10px}
+#panel label.sgr.sg[hidden]{display:none}

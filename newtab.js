@@ -34,6 +34,7 @@ const DEF = () => ({
 // Розмір назви раніше брався з fs, тому для старих даних tfs = fs.
 const fixS = s => {
   s = s || {}; const o = { ...DEF().s, tfs: s.fs ?? 13, ...s };
+  if (o.pmi === '3') o.pmi = '5'; else if (o.pmi === '15') o.pmi = '30';   // варіанти 3 і 15 хв прибрано
   if (!s.cat5) { o.cat5 = 1; if (o.pcat >= 3) o.pcat--; }   // «Ефекти» об'єднано з «Вигляд»: запам'ятана вкладка зсунулась
   if (o.lpw !== '7' && o.lpw !== '30') o.lpw = '7';   // режим «вручну» прибрано: автоперевірка щотижня або щомісяця
   o.lay = 'cat'; o.lv2 = 1; if (!o.hcv) { o.hcw = 'm'; o.hsw = 'm'; o.hcv = 1; } if (!o.hcv2) { for (const k of ['hcw', 'hsw']) { if (o[k] === 's') o[k] = 'c'; else if (o[k] === '360') o[k] = 'm'; } o.hcv2 = 1; } o.hs = !!o.hs; if (!Array.isArray(o.hcl)) o.hcl = []; delete o.hco;   // 1.91: головний вигляд меню — категорії (один раз; далі вибір користувача зберігається)
