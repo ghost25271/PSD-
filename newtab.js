@@ -1802,7 +1802,7 @@ async function updRun() {
   const cur = chrome.runtime.getManifest().version;
   if (UPD_BASE.includes('YOUR_')) return mxAlert(L('upd_cfg'));
   let v = (await chrome.storage.local.get('updv')).updv;
-  if (!v) { const r = await chrome.runtime.sendMessage({ t: 'upd-check' }).catch(() => null); if (r === null || r === undefined) return mxAlert(L('upd_err')); if (!r) return mxAlert(L('upd_no', cur)); v = r; }
+  if (!v) { const r = await chrome.runtime.sendMessage({ t: 'upd-check' }).catch(() => null); if (r === null || r === undefined) return mxAlert(L('upd_err')); if (!r) return mx(L('upd_no', cur), { hl: [cur] }); v = r; }
   if (!window.showDirectoryPicker) return mxAlert(L('upd_nofs'));
   let h = null; try { h = await idb('get', 'dir'); } catch (e) { }
   if (!(await mx(L(h ? 'upd_ask' : 'upd_ask1', cur, v), { hl: [cur, v] }))) return;
