@@ -631,7 +631,7 @@ $('#hc-add').onclick = hcAdd; $('#hc-site').addEventListener('keydown', e => { i
 let pmLast = '';
 async function pmSync(force) {
   pmBtn();
-  const cfg = { on: !!D.s.prm, m: +D.s.pmi || 5, t: D.s.pmt || 'fake', tx: { t: L('pm_lt'), p: L('pm_lp') } }, k = JSON.stringify(cfg);
+  const cfg = { on: !!D.s.prm, m: +D.s.pmi || 5, t: D.s.pmt || 'fake', tx: { t: L('pm_lt'), s: L('pm_ls'), p: L('pm_lp') } }, k = JSON.stringify(cfg);
   if (k === pmLast && !force) return; pmLast = k;
   try { pmUi(await chrome.runtime.sendMessage({ t: 'pm-cfg', cfg })); } catch { }
 }
@@ -824,6 +824,7 @@ const balanceLater = () => { if (!pcRaf) pcRaf = requestAnimationFrame(balanceCo
 function updDeps() {   // ховає опції, які не впливають на поточний шаблон або залежать від вимкнених перемикачів
   if (!deps) deps = [...document.querySelectorAll('[data-show]')].map(e => [e, compileShow(e.dataset.show)]);
   const st = D.s; let dh = 0; deps.forEach(([e, [a, b]]) => { const hid = !a(st); if (hid) dh++; e.classList.toggle('dh', hid); const off = !b(st); e.classList.toggle('dd', off); e.inert = off; });
+  const pc = $('#pm-code'); if (pc) pc.classList.toggle('dh', st.pmt !== 'real');   // «Задати код» потрібна лише для справжнього коду
   if (dh !== pcDh) { pcDh = dh; balanceLater(); }   // набір схованих опцій змінився → перебалансувати колонки   // шаблон — ховаємо; вимкнений перемикач — притушуємо, місце лишається
 }
 const VIRT = { tcl: st => st.tcl || st.nc, sbb: st => !!(st.sb && !st.st), st: st => !!(st.sb && st.st) };   // пошук: «внизу» / «вгорі» — взаємовиключні галочки
