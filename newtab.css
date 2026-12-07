@@ -1470,3 +1470,13 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #panel label.pmi .seg button:not(#x1):not(#x2):not(#x3).on::after{opacity:1;box-shadow:inset 0 0 0 2px #fff,0 0 8px rgb(var(--pk2r)),0 0 18px rgb(var(--pk2r))}
 /* Пульс: чотири кнопки однакового розміру */
 #panel .lp4 .seg button:not(#x1):not(#x2):not(#x3),#panel .lp4 .pmr button:not(#x1):not(#x2):not(#x3){width:100%;height:34px;margin:0;padding:0 4px;font-size:12.5px;line-height:1;border-radius:9px}
+
+/* Автоочистка історії: відступи за загальним стандартом, «Коли чистити» в один ряд із кнопками, пропорційні «Додати»/«Список» */
+#panel .hcs{display:flex;flex-direction:column;gap:var(--gp);margin-top:0}
+#panel .hcs>*{margin:0!important}
+#panel .hcsep{margin:calc(var(--gp) + 4px) 0 !important}
+#panel .hca{gap:var(--gp)}
+#panel .hca input{flex:1;min-width:0;height:34px;box-sizing:border-box}
+#panel #hc-add,#panel #hc-ls{flex:0 0 22%;min-width:0;height:34px;padding:0 6px;border-radius:9px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panel label.sgr.hw.sg{grid-template-columns:max-content minmax(0,1fr)}
+#panel label.sgr.hw .seg button:not(#x1):not(#x2):not(#x3){padding:7px 2px;font-size:12px}
