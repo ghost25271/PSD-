@@ -1478,5 +1478,8 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #panel .hca{gap:var(--gp)}
 #panel .hca input{flex:1;min-width:0;height:34px;box-sizing:border-box}
 #panel #hc-add,#panel #hc-ls{flex:0 0 22%;min-width:0;height:34px;padding:0 6px;border-radius:9px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#panel label.sgr.hw.sg{grid-template-columns:max-content minmax(0,1fr)}
+#panel label.sgr.hw.sg{grid-template-columns:120px minmax(0,1fr)}
 #panel label.sgr.hw .seg button:not(#x1):not(#x2):not(#x3){padding:7px 2px;font-size:12px}
+/* Індивідуальна самоочистка: заголовок у ряду з перемикачем, перед описом */
+#panel .hcr2 .hct{flex:none;margin:0!important;font-size:14px;font-weight:700;white-space:nowrap}
+#panel .hcr2 .hint{font-size:12px;line-height:1.25}
