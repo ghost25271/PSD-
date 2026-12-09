@@ -1399,25 +1399,26 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #panel section>h3{--tw:0px;--hl:rgb(var(--pk2r) / .9);background:linear-gradient(90deg,transparent,var(--hl)) no-repeat left 0 center/max(0px,calc(50% - var(--tw)/2 - 14px)) 2px,linear-gradient(270deg,transparent,var(--hl)) no-repeat right 30px center/max(0px,calc(50% - var(--tw)/2 - 44px)) 2px}
 #panel section>h3[data-pro]{background:url(icons/premium.webp) no-repeat right 26px center/34px 34px,linear-gradient(90deg,transparent,var(--hl)) no-repeat left 0 center/max(0px,calc(50% - var(--tw)/2 - 14px)) 2px,linear-gradient(270deg,transparent,var(--hl)) no-repeat right 72px center/max(0px,calc(50% - var(--tw)/2 - 86px)) 2px}
 
-/* Діалог «Повідомити про помилку» */
-#rp{width:min(520px,94vw);max-height:92vh;padding:18px 22px 20px;border:1px solid #00ff41;border-radius:6px;color:#00ff41;font-family:'Courier New',ui-monospace,monospace;background:rgba(0,8,2,.96);box-shadow:0 0 26px rgba(0,255,65,.4);overflow:auto}
-#rp::backdrop{background:rgba(0,0,0,.72)}
-#rp .mxh{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.25em;opacity:.85}
-#rp-x{width:26px;height:26px;padding:0;border:1px solid #00ff41;border-radius:4px;background:transparent;color:#00ff41;cursor:pointer;font:inherit}
-#rp-x:hover{background:#00ff41;color:#001a06}
-#rp h3{margin:10px 0 12px;padding-bottom:8px;border-bottom:1px dashed rgba(0,255,65,.5);font:800 18px/1.2 'Courier New',monospace;letter-spacing:.05em;text-transform:uppercase;text-shadow:0 0 10px #00ff41}
-#rp input,#rp textarea{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:9px 10px;border:1px solid rgba(0,255,65,.55);border-radius:4px;background:rgba(0,20,6,.7);color:#b6ffc8;font:13px/1.45 'Courier New',monospace;resize:vertical}
-#rp input:focus,#rp textarea:focus{outline:0;border-color:#00ff41;box-shadow:0 0 10px rgba(0,255,65,.5)}
-#rp ::placeholder{color:rgba(0,255,65,.45)}
-#rp details{margin:0 0 12px;font-size:12px}
-#rp summary{cursor:pointer;opacity:.85;letter-spacing:.05em}
-#rp .rpn{margin:8px 0;opacity:.7;line-height:1.4}
+/* Діалог «Повідомити про помилку»: кольори як у вікні донату */
+#rp{width:min(580px,94vw);max-height:92vh;padding:18px 22px 22px;border:1.5px solid rgba(45,255,154,.55);border-radius:22px;color:#d7ffe9;font-family:Consolas,'Courier New',ui-monospace,monospace;background:linear-gradient(rgba(0,10,5,.8),rgba(0,10,5,.9)),#010805 url(welcome.webp) center/cover no-repeat;box-shadow:0 0 34px rgba(0,255,140,.28),0 24px 70px rgba(0,0,0,.7),inset 0 0 26px rgba(0,255,140,.07);overflow:auto}
+#rp::backdrop{background:rgba(0,6,3,.72)}
+#rp .mxh{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.2em;color:#7dffb8;opacity:.8}
+#rp-x{width:34px;height:34px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:#7dffb8;background:rgba(0,255,140,.08);box-shadow:0 0 0 1.5px rgba(45,255,154,.6),0 0 10px rgba(0,255,140,.3);font:inherit;font-size:18px;line-height:1;cursor:pointer;transition:background .15s,box-shadow .15s,color .15s}
+#rp-x:hover{background:rgba(255,77,106,.2);color:#ff6b84;box-shadow:0 0 0 1.5px #ff4d6a,0 0 12px rgba(255,77,106,.55)}
+#rp h3{margin:8px 0 14px;padding:0;border:0;font:400 18px/1.2 Consolas,'Courier New',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:#7dffb8;text-shadow:0 0 10px rgba(0,255,140,.75),0 0 24px rgba(0,255,140,.4)}
+#rp h3::before{content:'> ';opacity:.7}
+#rp input,#rp textarea{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px 14px;border:0;border-radius:14px;background:rgba(0,16,8,.7);box-shadow:inset 0 0 0 1.5px rgba(45,255,154,.35);color:#eafff3;font:13px/1.5 Consolas,'Courier New',ui-monospace,monospace;resize:vertical}
+#rp input:focus,#rp textarea:focus{outline:0;box-shadow:inset 0 0 0 2px #2dff9a,0 0 14px rgba(0,255,140,.4)}
+#rp ::placeholder{color:#9fdcbc;opacity:.6}
+#rp details{margin:0 0 14px;font-size:12px;color:#bfe9d1}
+#rp summary{cursor:pointer;color:#7dffb8;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 8px rgba(0,255,140,.5)}
+#rp .rpn{margin:8px 0;color:#9fdcbc;line-height:1.5}
 #rp-i{font-size:11px!important;white-space:pre;overflow:auto}
 #rp .rpb{display:flex;flex-wrap:wrap;gap:8px}
-#rp .rpb button{flex:1 1 90px;height:36px;padding:0 12px;border:1px solid #00ff41;border-radius:4px;background:transparent;color:#00ff41;font:inherit;font-size:13px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-#rp .rpb button.last{box-shadow:0 0 12px rgba(0,255,65,.6)}
-#rp .rpb button:hover,#rp .rpb button:focus-visible{background:#00ff41;color:#001a06;box-shadow:0 0 14px #00ff41;outline:0}
-#rp-n{min-height:1.2em;margin-top:10px;font-size:12px;color:#ffb000}
+#rp .rpb button{flex:1 1 100px;height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(0,16,8,.7);box-shadow:inset 0 0 0 1.5px rgba(45,255,154,.35);color:#eafff3;font:inherit;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .15s,box-shadow .15s}
+#rp .rpb button.last{box-shadow:inset 0 0 0 2px #2dff9a,0 0 18px rgba(0,255,140,.55);background:rgba(0,48,24,.8)}
+#rp .rpb button:hover,#rp .rpb button:focus-visible{outline:0;background:rgba(0,40,20,.75);box-shadow:inset 0 0 0 1.5px #2dff9a,0 0 14px rgba(0,255,140,.4)}
+#rp-n{min-height:1.2em;margin-top:10px;font-size:12px;color:#7dffb8}
 
 #bugbtn{position:absolute;right:208px;top:8px;width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;color:#fff;background:rgba(255,255,255,.1);cursor:pointer;transition:background .15s,box-shadow .15s}
 #bugbtn:hover{background:rgba(255,184,0,.22);color:#ffd36b;box-shadow:0 0 14px rgba(255,184,0,.5)}
@@ -1483,3 +1484,7 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 /* Індивідуальна самоочистка: заголовок у ряду з перемикачем, перед описом */
 #panel .hcr2 .hct{flex:none;margin:0!important;font-size:14px;font-weight:700;white-space:nowrap}
 #panel .hcr2 .hint{font-size:12px;line-height:1.25}
+#rp .rpb button[hidden]{display:none}
+#rp .rpb button.pri:not(#x1):not(#x2){flex:1 1 100%;height:44px;background:linear-gradient(135deg,#2dff9a,#14d878);box-shadow:0 0 16px rgba(0,255,140,.45);color:#031a0d;font-weight:700}
+#rp .rpb button.pri:hover:not(:disabled){box-shadow:0 0 24px rgba(0,255,140,.8)}
+#rp .rpb button:disabled{opacity:.5;cursor:default}

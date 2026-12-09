@@ -67,7 +67,7 @@
     </section>
     <section><h3 data-pro data-i18n="s_hist"></h3>
       <div class="hcr"><label class="chk sw"><input type="checkbox" data-k="hc" role="switch"><i></i><b id="hc-t"></b></label><p class="hint" data-i18n="hc_h"></p></div>
-      <label class="sgr hw pmi"><span data-i18n="hc_per"></span> <select data-k="hcp" data-seg data-lbl="hc_p"><option value="1"></option><option value="24"></option><option value="168"></option><option value="720"></option><option value="0"></option></select></label>
+      <label class="sgr hw pmi" data-show="hc"><span data-i18n="hc_per"></span> <select data-k="hcp" data-seg data-lbl="hc_p"><option value="1"></option><option value="24"></option><option value="168"></option><option value="720"></option><option value="0"></option></select></label>
       <label class="sgr hw" data-show="hc"><span data-i18n="hc_when"></span> <select data-k="hcw" data-seg data-lbl="hc_w_"><option value="m"></option><option value="c"></option><option value="60"></option><option value="1440"></option><option value="10080"></option></select></label>
       <div class="row"><button type="button" id="hc-now" data-i18n="hc_now"></button></div>
       <hr class="hcsep">
@@ -267,7 +267,7 @@
   <input type="text" id="rp-s" maxlength="90" autocomplete="off" data-i18n-ph="bug_sum">
   <textarea id="rp-d" rows="4" maxlength="1500" data-i18n-ph="bug_desc"></textarea>
   <details><summary data-i18n="bug_data"></summary><p class="rpn" data-i18n="bug_priv"></p><textarea id="rp-i" rows="9" spellcheck="false"></textarea></details>
-  <div class="rpb"><button type="button" data-send="gm">Gmail</button><button type="button" data-send="tg">Telegram</button><button type="button" data-send="gh">GitHub</button><button type="button" data-send="copy" data-i18n="bug_copy"></button></div>
+  <div class="rpb"><button type="button" class="pri" data-send="hook" hidden data-i18n="bug_send"></button><button type="button" data-send="gm">Gmail</button><button type="button" data-send="copy" data-i18n="bug_copy"></button></div>
   <div id="rp-n" role="status"></div>
 </dialog>
 <dialog id="upg">

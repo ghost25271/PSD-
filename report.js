@@ -2,11 +2,11 @@
 /* «Повідомити про помилку»: збирає лише технічні дані (без посилань, назв плиток, імені, паролів),
    показує їх користувачеві для перевірки й відкриває обране місце відправки.
    Завантажується ліниво — лише після натискання кнопки, тож на швидкість нової вкладки не впливає.
-   Куди надсилати — змініть три значення нижче:
-     gh   — репозиторій GitHub (Issues мають бути ввімкнені)
-     mail — адреса Gmail, на яку приходять звіти (порожньо — користувач впише адресу сам)
-     tg   — ім'я користувача/каналу в Telegram без @ (порожньо — користувач сам обере чат) */
-const REPORT_CFG = { gh: 'ghost25271/PSD-', mail: 'devsupportproject@gmail.com', tg: 'ghost' };
+   Куди надсилати:
+     mail — адреса Gmail для кнопки «Gmail» (порожньо — користувач впише адресу сам);
+     hook — адреса веб-застосунку Google Apps Script (report-relay.gs), що пересилає звіт на вашу пошту без вводу пошти користувачем;
+     key  — той самий секретний ключ, що вписано в report-relay.gs. Поки hook порожній, кнопка «Надіслати розробнику» схована. */
+const REPORT_CFG = { mail: 'devsupportproject@gmail.com', hook: 'https://script.google.com/macros/s/AKfycbwToClaTVaJQntzC9eRjOaqUsJf4EjWuw7yzj37MwwEVZ_-fhKp8WJ2ryRpY6_VRnup4g/exec', key: 'Z-[fdf.giyudsyfRj;ybqltym' };
 
 const rpClean = s => String(s == null ? '' : s)
   .replace(/chrome-extension:\/\/[a-p]{32}\/?/g, '')                       // ідентифікатор розширення
@@ -46,33 +46,48 @@ async function rpCollect() {
 }
 
 const rpEnc = encodeURIComponent;
-const rpTg = () => String(REPORT_CFG.tg || '').trim().replace(/^(?:https?:\/\/)?(?:t\.me|telegram\.me)\//i, '').replace(/^@+/, '').replace(/[/?#].*$/, '');   // приймає ghost, @ghost і https://t.me/ghost
 const rpUrl = {
-  gh: (ti, bo) => 'https://github.com/' + REPORT_CFG.gh + '/issues/new?title=' + rpEnc(ti) + '&body=' + rpEnc(bo),
-  gm: (ti, bo) => 'https://mail.google.com/mail/?view=cm&fs=1&to=' + rpEnc(REPORT_CFG.mail) + '&su=' + rpEnc(ti) + '&body=' + rpEnc(bo),
-  tg: (ti, bo) => rpTg() ? (/^\d{5,}$/.test(rpTg()) ? 'tg://user?id=' + rpTg() : 'https://t.me/' + rpEnc(rpTg())) : 'https://t.me/share/url?url=' + rpEnc(' ') + '&text=' + rpEnc(ti + '\n\n' + bo)
+  gm: (ti, bo) => 'https://mail.google.com/mail/?view=cm&fs=1&to=' + rpEnc(REPORT_CFG.mail) + '&su=' + rpEnc(ti) + '&body=' + rpEnc(bo)
 };
-const RP_LIM = { gh: 6000, gm: 1800, tg: 3500 };   // безпечні довжини адреси/тексту для кожного сервісу
+const RP_LIM = { gm: 1800 };   // безпечні довжини адреси/тексту для кожного сервісу
 
 async function rpSend(kind) {
   const sum = $('#rp-s').value.trim(), what = $('#rp-d').value.trim(), tech = $('#rp-i').value.trim();
   if (!sum) { $('#rp-s').focus(); return; }
   const ti = '[v' + chrome.runtime.getManifest().version + '] ' + sum, full = (what ? what + '\n\n' : '') + '---\n' + tech;
   try { localStorage.setItem('sdrp', kind); } catch { }
-  // у буфер кладемо завжди повний звіт: якщо сервіс обрізав текст або не підставив його, достатньо вставити
-  let copied = false; try { await navigator.clipboard.writeText(ti + '\n\n' + full); copied = true; } catch { }
   const note = $('#rp-n');
+  if (kind === 'hook') return rpHook(ti, full, note);
+  // у буфер кладемо повний звіт: якщо сервіс обрізав текст або не підставив його, достатньо вставити
+  let copied = false; try { await navigator.clipboard.writeText(ti + '\n\n' + full); copied = true; } catch { }
   if (kind === 'copy') { note.textContent = copied ? L('bug_copied') : ''; return; }
   const cut = (x, n) => x.length > n ? x.slice(0, n) + '\n…' : x;
-  window.open(rpUrl[kind](ti, kind === 'tg' && rpTg() ? '' : cut(full, RP_LIM[kind])), '_blank', 'noopener');
-  note.textContent = (kind === 'tg' && rpTg()) || full.length > RP_LIM[kind] ? L('bug_paste') : '';
+  window.open(rpUrl[kind](ti, cut(full, RP_LIM[kind])), '_blank', 'noopener');
+  note.textContent = full.length > RP_LIM[kind] ? L('bug_paste') : '';
+}
+
+/* Пряма відправка: POST на Google Apps Script (text/plain — без preflight), не частіше разу на хвилину */
+async function rpHook(ti, full, note) {
+  let t = 0; try { t = +localStorage.getItem('sdrpt') || 0; } catch { }
+  if (Date.now() - t < 60000) { note.textContent = L('bug_wait'); return; }
+  const btn = $('#rp [data-send=hook]'), ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000);
+  btn.disabled = true; note.textContent = '…';
+  try {
+    const r = await fetch(REPORT_CFG.hook, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: REPORT_CFG.key, t: ti.slice(0, 150), b: full.slice(0, 7000), v: chrome.runtime.getManifest().version }), signal: ac.signal });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.e || 'fail');
+    try { localStorage.setItem('sdrpt', Date.now()); } catch { }
+    note.textContent = L('bug_sent');
+  } catch (e) { note.textContent = L('bug_err'); }
+  clearTimeout(to); btn.disabled = false;
 }
 
 async function rpOpen() {
   const d = $('#rp'); $('#rp-n').textContent = '';
   $('#rp-i').value = '…'; d.showModal(); $('#rp-s').focus();
+  $('#rp [data-send=hook]').hidden = !REPORT_CFG.hook;
   $('#rp-i').value = await rpCollect();
-  let last = 'gh'; try { last = localStorage.getItem('sdrp') || 'gh'; } catch { }
+  let last = REPORT_CFG.hook ? 'hook' : 'gm'; try { last = localStorage.getItem('sdrp') || last; } catch { }
   d.querySelectorAll('[data-send]').forEach(b => b.classList.toggle('last', b.dataset.send === last));
 }
 if (!$('#rp').dataset.on) {
