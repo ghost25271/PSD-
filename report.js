@@ -77,7 +77,9 @@ async function rpHook(ti, full, note) {
     const j = await r.json();
     if (!j.ok) throw new Error(j.e || 'fail');
     try { localStorage.setItem('sdrpt', Date.now()); } catch { }
-    note.textContent = L('bug_sent');
+    note.textContent = '';
+    $('#rp-s').value = $('#rp-d').value = '';
+    $('#rp').close(); mx(L('bug_sent'), { info: 1 });   // вікно звіту закривається, з'являється подяка
   } catch (e) { note.textContent = L('bug_err'); }
   clearTimeout(to); btn.disabled = false;
 }
@@ -93,7 +95,6 @@ async function rpOpen() {
 if (!$('#rp').dataset.on) {
   const d = $('#rp'); d.dataset.on = 1;
   $('#rp-x').onclick = () => d.close();
-  d.addEventListener('click', e => { if (e.target === d) d.close(); });
   d.querySelectorAll('[data-send]').forEach(b => b.onclick = () => rpSend(b.dataset.send));
 }
 rpOpen();
