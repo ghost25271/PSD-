@@ -1548,3 +1548,8 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #panel label.pmi .seg button:not(#x1):not(#x2):not(#x3)::after{width:22px;height:22px;border-radius:50%;opacity:1;box-shadow:none;transform:none;background:radial-gradient(circle,#3d4784 0 6px,transparent 7px)}
 #panel label.pmi .seg button:not(#x1):not(#x2):not(#x3):hover::after{background:radial-gradient(circle,#6370c8 0 6px,transparent 7px);transform:none}
 #panel label.pmi .seg button:not(#x1):not(#x2):not(#x3).on::after{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff 0 3px,transparent 4px),linear-gradient(135deg,#7c3aed,#22d3ee);box-shadow:0 0 12px rgba(124,58,237,.9),0 0 18px rgba(34,211,238,.5)}
+/* v1.102.35 — лінія точно через центри кружків */
+#panel label.pmi .seg::before{left:10%;right:10%;height:2px;background:rgba(110,125,230,.6)}
+#panel label.pmi .seg:has(button:nth-child(4):last-child)::before{left:12.5%;right:12.5%}
+#panel label.pmi .seg button:not(#x1):not(#x2):not(#x3)::after{background:radial-gradient(circle,#4a548f 0 6px,transparent 7px)}
+#panel label.pmi .seg button:not(#x1):not(#x2):not(#x3).on::after{background:radial-gradient(circle,#fff 0 4px,#4f6df0 5px 8px,transparent 9px),radial-gradient(circle,rgba(90,110,255,.55) 0 9px,transparent 11px);box-shadow:0 0 12px rgba(90,110,255,.8)}

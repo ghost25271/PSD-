@@ -1854,7 +1854,7 @@ async function updRun() {
     }
     step('', L('upd_wr', n, n), 2 * n); await new Promise(r => setTimeout(r, 500)); g.close();
     await chrome.storage.local.remove('updv');
-    await mxAlert(L('upd_ok', v));
+    await mx(L('upd_ok', v), { hl: [v] });
     try { const tb = await chrome.tabs.getCurrent(); await chrome.storage.local.set({ updre: tb ? tb.id : 0 }); } catch (e) { }
     chrome.runtime.reload();
   } catch (e) {
