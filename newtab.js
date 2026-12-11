@@ -21,7 +21,7 @@ const DEF = () => ({
     neon: true, nc: '#000000', nt: 2, nb: 'off', tr: 8, trv: 2, tg: 18, tcl: '#ff5900',
     pe: true, pm: 'ripple', ps: 4, pq: 'linear', pd: 'normal', pz: 18, pt: 2, pk: 1, pl: 40, pg: 6, pi: 1, pc: '#ea430b', pr: false, prv: 10,
     tilt: true, tm: 10, ts: 1.03, glare: true, rm: false, ta: true,
-    sb: true, st: true, pnc: true, prm: false, lpw: '7', lpb: true, pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
+    sb: true, st: true, pnc: true, prm: false, lpw: '7', lpb: true, ck: false, ckm: '3', pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
     tpl: 'flat', sc: 100, wver: 5, ic: 'google', icv: true, ics: 25, icl: 24, icver: 2, tpb: 'flat', ...WALL_DEF },
   p: [{ id: 'p1', name: L('p_home'), t: [mk('YouTube', 'https://www.youtube.com'), mk(L('eng_wiki'), 'https://' + LANG + '.wikipedia.org'), mk('GitHub', 'https://github.com'),
     mk('Alerts', 'https://alerts.in.ua/'), mk('VirusTotal', 'https://www.virustotal.com/gui/home/upload'), mk('DeepL', 'https://www.deepl.com/uk/translator'), mk('Old.m.ua', 'https://old.m.ua/ua/'), mk('Facebook', 'https://www.facebook.com/?locale=uk_UA'),
@@ -92,7 +92,7 @@ function splitPages(d) {
     limHit = 1;
   }
 }
-const NOSTYLE = new Set(['un', 'uns', 'unc', 'unz', 'cds', 'cd', 'al', 'alm', 'pnc', 'prm', 'lpw', 'lpb', 'pmt', 'pmi', 'hc', 'hcp', 'hcw', 'hs', 'hsw', 'hcv', 'hcv2', 'hcl', 'pob', 'pth', 'lay', 'lv2', 'pcat', 'pop', 'pcs', 'pbs', 'w', 'h', 'gap', 'fs', 'tfs', 'foy', 'titles', 'tsh', 'cf', 'bi', 'rm', 'sb', 'sw', 'sn', 'se', 'st', 'lang', 'ic', 'ics', 'icp', 'tpb', 'sc', 'wver', 'wsc', 'wgap']);
+const NOSTYLE = new Set(['un', 'uns', 'unc', 'unz', 'cds', 'cd', 'al', 'alm', 'pnc', 'prm', 'lpw', 'lpb', 'ck', 'ckm', 'pmt', 'pmi', 'hc', 'hcp', 'hcw', 'hs', 'hsw', 'hcv', 'hcv2', 'hcl', 'pob', 'pth', 'lay', 'lv2', 'pcat', 'pop', 'pcs', 'pbs', 'w', 'h', 'gap', 'fs', 'tfs', 'foy', 'titles', 'tsh', 'cf', 'bi', 'rm', 'sb', 'sw', 'sn', 'se', 'st', 'lang', 'ic', 'ics', 'icp', 'tpb', 'sc', 'wver', 'wsc', 'wgap']);
 const styleKeys = () => Object.keys(DEF().s).filter(k => !NOSTYLE.has(k));
 const stylePick = s => { const o = {}; styleKeys().forEach(k => o[k] = s[k]); return o; };
 const PRESETS = {
@@ -660,7 +660,33 @@ for (const [id, t] of [['hc-now', 'hc-now'], ['hs-now', 'hs-now']]) $('#' + id).
   if (!n) return;
   b.textContent = '✓ ' + L('hc_done'); setTimeout(() => { b.textContent = L('hc_now'); }, 2500);
 };
+let ckK, ckLast = '';
+/* Блок кукі: сторонні — chrome.privacy; усі / до закриття — chrome.contentSettings. Дозволи необов'язкові, просяться при вмиканні */
+async function ckApply(ask) {
+  const on = !!D.s.ck, m = D.s.ckm;
+  const t = $('#ck-t'); if (t) t.textContent = L(on ? 'sw_on' : 'sw_off');
+  try {
+    if (on) {
+      const need = m === '3' ? ['privacy'] : ['contentSettings'];
+      if (ask && !(await chrome.permissions.request({ permissions: need }))) { D.s.ck = false; ckK = 'false|' + m; save(); sync(); const b = $('#ck-now'); if (b) { b.textContent = L('ck_deny'); setTimeout(() => { b.textContent = L('ck_now'); }, 2500); } return; }
+      if (!(await chrome.permissions.contains({ permissions: need }))) return;
+      if (m === '3') { try { await chrome.contentSettings.cookies.clear({}); } catch { } await chrome.privacy.websites.thirdPartyCookiesAllowed.set({ value: false }); }
+      else { try { await chrome.privacy.websites.thirdPartyCookiesAllowed.clear({}); } catch { } await chrome.contentSettings.cookies.set({ primaryPattern: '<all_urls>', setting: m === 'a' ? 'block' : 'session_only' }); }
+    } else {
+      try { await chrome.contentSettings.cookies.clear({}); } catch { }
+      try { await chrome.privacy.websites.thirdPartyCookiesAllowed.clear({}); } catch { }
+    }
+  } catch { }
+}
+$('#ck-now').onclick = async () => {
+  const b = $('#ck-now'); let ok = false;
+  try { ok = await chrome.permissions.request({ permissions: ['browsingData'] }); } catch { }
+  if (!ok) { b.textContent = L('ck_deny'); setTimeout(() => { b.textContent = L('ck_now'); }, 2500); return; }
+  try { await chrome.browsingData.removeCookies({ since: 0 }); b.textContent = '✓ ' + L('ck_done'); } catch { b.textContent = L('ck_deny'); }
+  setTimeout(() => { b.textContent = L('ck_now'); }, 2500);
+};
 let pncLast; async function applyS() {
+  { const k = D.s.ck + '|' + D.s.ckm; if (k !== ckK) { const ask = ckK !== undefined; ckK = k; ckApply(ask && !!D.s.ck); } }
   { const k = [D.s.hc, D.s.hcp, D.s.hcw, D.s.hs, D.s.hsw, (D.s.hcl || []).join('|')].join(); if (k !== hcLast) { hcLast = k; hcSync(); pncTxt(); } }
   if (D.s.pnc !== pncLast) { pncLast = D.s.pnc; pncSync(); }
   pmSync();
@@ -786,7 +812,7 @@ const CATS = [
   ['cat_tiles', 's_tpl s_tiles s_icons s_titles s_wpre s_wlay s_wcurve s_whover', CI('<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>')],
   ['cat_look', 's_themes s_bg s_tilt s_pulse s_neon', CI('<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.2-.5-1.3.3-2.3 1.6-2.3H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>')],
   ['cat_nav', 's_tabs s_search', CI('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')],
-    ['cat_profile', 's_name s_cd s_alock s_hist s_panic s_prot s_lp', CI('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')]
+    ['cat_profile', 's_name s_cd s_alock s_hist s_panic s_prot s_lp s_ck', CI('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')]
 ];
 function catBuild() {
   const nav = $('#pnav'); nav.replaceChildren(...CATS.map(([k, , svg], i) => { const b = el('div', 'cb'); b.role = 'tab'; b.tabIndex = 0; b.dataset.c = i; b.innerHTML = svg; const sp = el('span'); sp.dataset.i18n = k; sp.textContent = L(k); b.append(sp); return b; }));
