@@ -679,7 +679,8 @@ async function ckApply(ask) {
   } catch { }
 }
 $('#ck-now').onclick = async () => {
-  const b = $('#ck-now'); let ok = false;
+  const b = $('#ck-now'); let ok = false; if (!D.s.ck || b.disabled) return;
+  if (!(await mx(L('ck_warn')))) return;
   try { ok = await chrome.permissions.request({ permissions: ['browsingData'] }); } catch { }
   if (!ok) { b.textContent = L('ck_deny'); setTimeout(() => { b.textContent = L('ck_now'); }, 2500); return; }
   try { await chrome.browsingData.removeCookies({ since: 0 }); b.textContent = '✓ ' + L('ck_done'); } catch { b.textContent = L('ck_deny'); }
