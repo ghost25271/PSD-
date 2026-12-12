@@ -1464,7 +1464,7 @@ function dnBtn(txt, cls, fn) { const b = el('button', cls, txt); b.type = 'butto
 function dnOpen() { const M = DONATE[dst.m]; window.open(M.url.split('{amount}').join(dst.amt || ''), '_blank', 'noopener,noreferrer'); }
 function dnRender() {
   const M = DONATE[dst.m], root = $('#dn-main');
-  $('#dn-steps').replaceChildren(...['dn_s1', 'dn_s2', 'dn_s3'].map((k, i) => el('span', i + 1 === dst.step ? 'on' : i + 1 < dst.step ? 'ok' : '', (i + 1 < dst.step ? '✓ ' : (i + 1) + '. ') + L(k))));
+  $('#dn-steps').hidden = true;
   const kids = [];
   if (dst.step === 1) {
     const it = el('div', 'ditem'); it.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 2.8 5 6.3 5c2 0 3.5 1 4.5 2.5h2.4C14.2 6 15.7 5 17.7 5c3.5 0 5.3 3.6 3.9 6.8C19.5 16.4 12 21 12 21z"/></svg><div><b></b><small></small></div><em></em>';
@@ -1486,17 +1486,12 @@ function dnRender() {
     if (!M.fixed) { const tot = el('div', 'dtotal'); tot.append(el('span', '', L('dn_total')), el('b', '', dnTotal())); tot.querySelector('b').id = 'dn-tot'; kids.push(tot); }
     const go = dnBtn(L('dn_pay'), 'pri dgo', () => { dst.order = 'SD-' + Date.now().toString(36).toUpperCase().slice(-6); dnOpen(); dst.step = 2; dnRender(); }); go.id = 'dn-go'; go.disabled = !M.fixed && !dst.amt;
     kids.push(go, el('p', 'dnote', '🔒 ' + L('dn_secure')));
-  } else if (dst.step === 2) {
-    const sp = el('div', 'dspin'); kids.push(sp, el('h3', 'dh3', L('dn_wait')), el('p', 'dtxt c', L('dn_wait_sub')));
-    const bx = el('div', 'dbox'); bx.append(dnRow(L('dn_order'), '#' + dst.order), dnRow(L('dn_method'), M.name), ...(M.fixed ? [] : [dnRow(L('dn_total'), dnTotal())])); kids.push(bx);
-    kids.push(dnBtn(L('dn_done'), 'pri dgo', () => { dst.step = 3; dnRender(); }));
-    const rw = el('div', 'row end'); rw.append(dnBtn(L('dn_back'), '', () => { dst.step = 1; dnRender(); }), dnBtn(L('dn_reopen'), '', dnOpen)); kids.push(rw);
   } else {
     const cf = el('div', 'dconf'); for (let i = 0; i < 18; i++) { const s = el('i'); s.style.cssText = `--x:${(i * 29 + 7) % 100}%;--d:${(i % 6) * .12}s;--h:${(i * 47) % 360}`; cf.append(s); }
     const ok = el('div', 'dok'); ok.innerHTML = '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     kids.push(cf, ok, el('h3', 'dh3', L('dn_thanks')), el('p', 'dtxt c', L('dn_thanks_sub')));
-    const bx = el('div', 'dbox rc'); bx.append(dnRow(L('dn_order'), '#' + dst.order), dnRow(L('dn_method'), M.name), ...(M.fixed ? [] : [dnRow(L('dn_total'), dnTotal())]), dnRow('', new Date().toLocaleString(LANG))); kids.push(bx);
     kids.push(dnBtn(L('close'), 'pri dgo', () => DN.close()));
+    const rw = el('div', 'row end'); rw.append(dnBtn(L('dn_back'), '', () => { dst.step = 1; dnRender(); }), dnBtn(L('dn_reopen'), '', dnOpen)); kids.push(rw);
   }
   root.replaceChildren(...kids);
 }
