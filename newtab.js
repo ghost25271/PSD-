@@ -21,7 +21,7 @@ const DEF = () => ({
     neon: true, nc: '#000000', nt: 2, nb: 'off', tr: 8, trv: 2, tg: 18, tcl: '#ff5900',
     pe: true, pm: 'ripple', ps: 4, pq: 'linear', pd: 'normal', pz: 18, pt: 2, pk: 1, pl: 40, pg: 6, pi: 1, pc: '#ea430b', pr: false, prv: 10,
     tilt: true, tm: 10, ts: 1.03, glare: true, rm: false, ta: true,
-    sb: true, st: true, pnc: true, prm: false, lpw: '7', lpb: true, ck: false, ckm: '3', pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
+    sb: true, st: true, pnc: true, prm: false, lpw: '7', lpb: true, ck: false, ckm: '3', pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], scl: [], pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
     tpl: 'flat', sc: 100, wver: 5, ic: 'google', icv: true, ics: 25, icl: 24, icver: 2, tpb: 'flat', ...WALL_DEF },
   p: [{ id: 'p1', name: L('p_home'), t: [mk('YouTube', 'https://www.youtube.com'), mk(L('eng_wiki'), 'https://' + LANG + '.wikipedia.org'), mk('GitHub', 'https://github.com'),
     mk('Alerts', 'https://alerts.in.ua/'), mk('VirusTotal', 'https://www.virustotal.com/gui/home/upload'), mk('DeepL', 'https://www.deepl.com/uk/translator'), mk('Old.m.ua', 'https://old.m.ua/ua/'), mk('Facebook', 'https://www.facebook.com/?locale=uk_UA'),
@@ -815,6 +815,21 @@ const CATS = [
   ['cat_nav', 's_tabs s_search', CI('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')],
     ['cat_profile', 's_name s_cd s_alock s_hist s_panic s_prot s_lp s_ck', CI('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')]
 ];
+function sclApply() {
+  document.querySelectorAll('#panel section.cldbl').forEach(s => { const k = secKey(s); s.classList.toggle('cld', !(D.s.scl || []).includes(k)); });
+}
+function sclInit() {
+  sclApply();
+  const pb = $('.pb'); if (pb.dataset.sclOn) return; pb.dataset.sclOn = 1;
+  pb.addEventListener('click', e => {
+    const b = e.target.closest('.scl'); if (!b) return;
+    const sec = b.closest('section'); const k = secKey(sec);
+    const open = sec.classList.toggle('cld') === false;
+    D.s.scl = D.s.scl || []; const i = D.s.scl.indexOf(k);
+    if (open && i < 0) D.s.scl.push(k); else if (!open && i >= 0) D.s.scl.splice(i, 1);
+    save(); balanceLater();
+  });
+}
 function catBuild() {
   const nav = $('#pnav'); nav.replaceChildren(...CATS.map(([k, , svg], i) => { const b = el('div', 'cb'); b.role = 'tab'; b.tabIndex = 0; b.dataset.c = i; b.innerHTML = svg; const sp = el('span'); sp.dataset.i18n = k; sp.textContent = L(k); b.append(sp); return b; }));
   const pick = e => { const b = e.target.closest('.cb'); if (!b) return; D.s.pcat = +b.dataset.c; catApply(); balanceLater(); save(); };
@@ -1680,7 +1695,7 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = L(e.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', L(e.dataset.i18nAria)); });
   const ls = $('#lang'); ls.replaceChildren(new Option(L('lang_auto'), 'auto'), ...LANGS.map(([c, n]) => new Option(n, c)));
-  segInit(); cdForm(); catBuild(); catApply(); uiInit(); renderTabs(); redraw(); applyS(); hbTitle(); testBtn(); setPth();
+  segInit(); cdForm(); catBuild(); catApply(); sclInit(); uiInit(); renderTabs(); redraw(); applyS(); hbTitle(); testBtn(); setPth();
   idle(() => { renderThemes($('#theme').value); renderEngines(); renderWpre(); sync(); balanceLater(); });   // панель налаштувань — не критична для першого кадру
 }
 const hbTitle = () => { const on = document.body.classList.contains('hid'), b = $('#hidebtn'); b.title = b.ariaLabel = L(on ? 'hide_off' : 'hide_on'); b.setAttribute('aria-pressed', on); };

@@ -303,7 +303,7 @@ const TR = {
   b_choose: ["Вибрати файл", "Choose file", "Scegli file", "Datei wählen", "Choisir un fichier", "Elegir archivo", "ファイルを選択", "Bestand kiezen"],
   cat_main: ["Основні", "General", "Generali", "Allgemein", "Général", "General", "一般", "Algemeen"],
   cat_tiles: ["Плитки", "Tiles", "Riquadri", "Kacheln", "Tuiles", "Mosaicos", "タイル", "Tegels"],
-  cat_profile: ["Профіль", "Profile", "Profilo", "Profil", "Profil", "Perfil", "プロフィール", "Profiel"],
+  cat_profile: ["Функції", "Functions", "Funzioni", "Funktionen", "Fonctions", "Funciones", "機能", "Functies"],
   cat_look: ["Вигляд", "Appearance", "Aspetto", "Aussehen", "Apparence", "Apariencia", "外観", "Uiterlijk"],
   cat_fx: ["Ефекти", "Effects", "Effetti", "Effekte", "Effets", "Efectos", "エフェクト", "Effecten"],
   cat_nav: ["Сторінки й пошук", "Pages & search", "Pagine e ricerca", "Seiten & Suche", "Pages et recherche", "Páginas y búsqueda", "ページと検索", "Pagina's en zoeken"],
