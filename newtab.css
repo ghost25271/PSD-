@@ -1587,6 +1587,6 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 #panel section.cldbl{border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0 0 2px}
 #panel section.cldbl>h3{cursor:pointer}
 /* v1.102.46 — заголовки «Функцій» праворуч, підсвічування рядка при наведенні */
-#panel section.cldbl>h3{justify-content:flex-end;padding-right:40px!important}
-#panel section.cldbl>h3:hover{background-color:rgba(120,140,255,.08)}
+#panel section.cldbl>h3{justify-content:flex-start;padding-right:40px!important;overflow:hidden}
+#panel section.cldbl>h3:hover{background-color:rgba(120,140,255,.08)!important}
 #panel section.cldbl>h3[data-pro]{padding-right:150px!important}
