@@ -822,8 +822,8 @@ function sclInit() {
   sclApply();
   const pb = $('.pb'); if (pb.dataset.sclOn) return; pb.dataset.sclOn = 1;
   pb.addEventListener('click', e => {
-    const b = e.target.closest('.scl'); if (!b) return;
-    const sec = b.closest('section'); const k = secKey(sec);
+    const h = e.target.closest('section.cldbl>h3'); if (!h) return;
+    const sec = h.parentElement; const k = secKey(sec);
     const open = sec.classList.toggle('cld') === false;
     D.s.scl = D.s.scl || []; const i = D.s.scl.indexOf(k);
     if (open && i < 0) D.s.scl.push(k); else if (!open && i >= 0) D.s.scl.splice(i, 1);

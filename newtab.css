@@ -1581,9 +1581,12 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 
 /* v1.102.44 — список «Функції»: секції згортаються, за замовчуванням згорнуті */
 #panel section.cldbl{position:relative}
-#panel section.cldbl button.scl{position:absolute!important;top:11px;right:34px;width:20px!important;height:20px!important;min-height:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;display:flex;align-items:center;justify-content:center;color:inherit;opacity:.6;cursor:pointer;z-index:2}
-#panel section.cldbl button.scl:hover{opacity:1;background:transparent!important;box-shadow:none!important;text-shadow:none!important}
-#panel section.cldbl button.scl::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s ease}
-#panel section.cldbl.cld button.scl::before{transform:rotate(-90deg)}
 #panel section.cldbl.cld>*:not(h3):not(.scl){display:none!important}
-#panel section.cldbl.cld{padding-bottom:11px}
+
+/* v1.102.45 — список «Функції» без рамок карток, клік по заголовку згортає/розгортає */
+#panel section.cldbl{border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0 0 2px}
+#panel section.cldbl>h3{cursor:pointer}
+/* v1.102.46 — заголовки «Функцій» праворуч, підсвічування рядка при наведенні */
+#panel section.cldbl>h3{justify-content:flex-end;padding-right:40px!important}
+#panel section.cldbl>h3:hover{background-color:rgba(120,140,255,.08)}
+#panel section.cldbl>h3[data-pro]{padding-right:150px!important}

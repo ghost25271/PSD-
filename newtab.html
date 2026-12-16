@@ -33,13 +33,13 @@
       <label><span data-i18n="l_pbs"></span> <span class="sws" id="sws-b" role="radiogroup"></span></label>
       <label><span data-i18n="l_pos"></span> <span class="sws" id="sws-o" role="radiogroup"></span></label>
     </section>
-    <section class="cldbl"><h3 data-i18n="s_name"></h3><button type="button" class="scl" aria-label="toggle"></button>
+    <section class="cldbl"><h3 data-i18n="s_name"></h3>
       <div class="row nm"><b id="unshow"></b><button type="button" id="unedit" data-i18n="b_chname"></button></div>
       <label class="chk"><input type="checkbox" data-k="uns"> <span data-i18n="c_uns"></span></label>
       <label data-show="uns"><span data-i18n="l_unz"></span> <input type="range" data-k="unz" min="14" max="44"><output class="pv"></output></label>
       <label data-show="uns"><span data-i18n="l_unc"></span> <input type="color" data-k="unc"></label>
     </section>
-    <section class="cldbl"><h3 data-i18n="s_cd"></h3><button type="button" class="scl" aria-label="toggle"></button>
+    <section class="cldbl"><h3 data-i18n="s_cd"></h3>
       <div class="srow">
         <label class="chk"><input type="checkbox" data-k="cds"> <span data-i18n="c_cds"></span></label>
         <label class="chk" id="cd-yl" data-show="cds"><input type="checkbox" id="cd-y"> <span data-i18n="c_cdy"></span></label>
@@ -58,14 +58,14 @@
       </div>
       <div id="cd-l" data-show="cds"></div>
     </section>
-    <section class="cldbl"><h3 data-pro data-i18n="s_alock"></h3><button type="button" class="scl" aria-label="toggle"></button>
+    <section class="cldbl"><h3 data-pro data-i18n="s_alock"></h3>
       <label class="chk"><input type="checkbox" data-k="al"> <span data-i18n="c_al"></span></label>
       <label data-show="al"><select data-k="alm" data-seg data-min="1"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="15">15</option><option value="30">30</option><option value="60">60</option></select></label>
     </section>
-    <section class="cldbl"><h3 data-pro data-i18n="s_panic"></h3><button type="button" class="scl" aria-label="toggle"></button>
+    <section class="cldbl"><h3 data-pro data-i18n="s_panic"></h3>
       <div class="hcr"><label class="chk sw"><input type="checkbox" data-k="pnc" role="switch"><i></i><b id="pnc-t"></b></label><p class="hint" data-i18n="pnc_h"></p></div>
     </section>
-    <section class="cldbl"><h3 data-pro data-i18n="s_hist"></h3><button type="button" class="scl" aria-label="toggle"></button>
+    <section class="cldbl"><h3 data-pro data-i18n="s_hist"></h3>
       <div class="hcr"><label class="chk sw"><input type="checkbox" data-k="hc" role="switch"><i></i><b id="hc-t"></b></label><p class="hint" data-i18n="hc_h"></p></div>
       <label class="sgr hw pmi" data-show="hc"><span data-i18n="hc_per"></span> <select data-k="hcp" data-seg data-lbl="hc_p"><option value="1"></option><option value="24"></option><option value="168"></option><option value="720"></option><option value="0"></option></select></label>
       <label class="sgr hw" data-show="hc"><span data-i18n="hc_when"></span> <select data-k="hcw" data-seg data-lbl="hc_w_"><option value="m"></option><option value="c"></option><option value="60"></option><option value="1440"></option><option value="10080"></option></select></label>
@@ -77,18 +77,18 @@
         <label class="sgr hw" data-show="hs"><span data-i18n="hc_when"></span> <select data-k="hsw" data-seg data-lbl="hc_w_"><option value="m"></option><option value="c"></option><option value="60"></option><option value="1440"></option><option value="10080"></option></select></label>
         <div class="row"><button type="button" id="hs-now" data-i18n="hc_now"></button></div></div>
     </section>
-    <section class="cldbl"><h3 data-pro data-i18n="s_prot"></h3><button type="button" class="scl" aria-label="toggle"></button>
+    <section class="cldbl"><h3 data-pro data-i18n="s_prot"></h3>
       <div class="hcr"><label class="chk sw"><input type="checkbox" data-k="prm" role="switch"><i></i><b></b></label><p class="hint" data-i18n="pm_h"></p></div>
       <label class="sgr" data-show="prm"><span data-i18n="pm_tl"></span> <select data-k="pmt" data-seg data-lbl="pm_t_"><option value="fake"></option><option value="real"></option></select></label>
       <label class="sgr pmi" data-show="prm"><span data-i18n="pm_per"></span> <select data-k="pmi" data-seg data-lbl="pm_i"><option value="1"></option><option value="5"></option><option value="30"></option><option value="60"></option></select></label>
       <div class="pmr" data-show="prm"><button type="button" id="pm-code" data-show="pmt=real" data-i18n="pm_code"></button><button type="button" id="pm-now" data-i18n="pm_now"></button></div>
     </section>
-    <section class="cldbl"><h3 data-pro data-i18n="s_lp"></h3><button type="button" class="scl" aria-label="toggle"></button>
+    <section class="cldbl"><h3 data-pro data-i18n="s_lp"></h3>
       <div class="hcr"><label class="chk sw"><input type="checkbox" data-k="lpb" role="switch"><i></i><b></b></label><p class="hint" data-i18n="lp_d"></p></div>
       <div class="lp4"><label class="nolbl"><select data-k="lpw" data-seg data-lbl="lp_w_"><option value="7"></option><option value="30"></option></select></label>
       <div class="pmr"><button type="button" id="lp-scan" data-i18n="lp_scan"></button><button type="button" id="lp-res"></button></div></div>
     </section>
-    <section class="cldbl"><h3 data-pro data-i18n="s_ck"></h3><button type="button" class="scl" aria-label="toggle"></button>
+    <section class="cldbl"><h3 data-pro data-i18n="s_ck"></h3>
       <div class="hcr"><label class="chk sw"><input type="checkbox" data-k="ck" role="switch"><i></i><b id="ck-t"></b></label><p class="hint" data-i18n="ck_h"></p></div>
       <label class="nolbl" data-show="ck"><select data-k="ckm" data-seg data-lbl="ck_m_"><option value="3"></option><option value="a"></option><option value="s"></option></select></label>
       <div class="row" data-show="ck"><button type="button" id="ck-now" data-i18n="ck_now"></button></div>
