@@ -21,7 +21,7 @@ const DEF = () => ({
     neon: true, nc: '#000000', nt: 2, nb: 'off', tr: 8, trv: 2, tg: 18, tcl: '#ff5900',
     pe: true, pm: 'ripple', ps: 4, pq: 'linear', pd: 'normal', pz: 18, pt: 2, pk: 1, pl: 40, pg: 6, pi: 1, pc: '#ea430b', pr: false, prv: 10,
     tilt: true, tm: 10, ts: 1.03, glare: true, rm: false, ta: true,
-    sb: true, st: true, pnc: true, prm: false, lpw: '7', lpb: true, ck: false, ckm: '3', pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], scl: [], pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
+    sb: true, st: true, pnc: true, prm: false, lpw: '7', lpb: true, ck: false, ckm: '3', pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], scl: [], opt: true, opm: 'auto', pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
     tpl: 'flat', sc: 100, wver: 5, ic: 'google', icv: true, ics: 25, icl: 24, icver: 2, tpb: 'flat', ...WALL_DEF },
   p: [{ id: 'p1', name: L('p_home'), t: [mk('YouTube', 'https://www.youtube.com'), mk(L('eng_wiki'), 'https://' + LANG + '.wikipedia.org'), mk('GitHub', 'https://github.com'),
     mk('Alerts', 'https://alerts.in.ua/'), mk('VirusTotal', 'https://www.virustotal.com/gui/home/upload'), mk('DeepL', 'https://www.deepl.com/uk/translator'), mk('Old.m.ua', 'https://old.m.ua/ua/'), mk('Facebook', 'https://www.facebook.com/?locale=uk_UA'),
@@ -92,7 +92,7 @@ function splitPages(d) {
     limHit = 1;
   }
 }
-const NOSTYLE = new Set(['un', 'uns', 'unc', 'unz', 'cds', 'cd', 'al', 'alm', 'pnc', 'prm', 'lpw', 'lpb', 'ck', 'ckm', 'pmt', 'pmi', 'hc', 'hcp', 'hcw', 'hs', 'hsw', 'hcv', 'hcv2', 'hcl', 'pob', 'pth', 'lay', 'lv2', 'pcat', 'pop', 'pcs', 'pbs', 'w', 'h', 'gap', 'fs', 'tfs', 'foy', 'titles', 'tsh', 'cf', 'bi', 'rm', 'sb', 'sw', 'sn', 'se', 'st', 'lang', 'ic', 'ics', 'icp', 'tpb', 'sc', 'wver', 'wsc', 'wgap']);
+const NOSTYLE = new Set(['un', 'uns', 'unc', 'unz', 'cds', 'cd', 'al', 'alm', 'pnc', 'prm', 'lpw', 'lpb', 'ck', 'ckm', 'pmt', 'pmi', 'hc', 'hcp', 'hcw', 'hs', 'hsw', 'hcv', 'hcv2', 'hcl', 'opt', 'opm', 'pob', 'pth', 'lay', 'lv2', 'pcat', 'pop', 'pcs', 'pbs', 'w', 'h', 'gap', 'fs', 'tfs', 'foy', 'titles', 'tsh', 'cf', 'bi', 'rm', 'sb', 'sw', 'sn', 'se', 'st', 'lang', 'ic', 'ics', 'icp', 'tpb', 'sc', 'wver', 'wsc', 'wgap']);
 const styleKeys = () => Object.keys(DEF().s).filter(k => !NOSTYLE.has(k));
 const stylePick = s => { const o = {}; styleKeys().forEach(k => o[k] = s[k]); return o; };
 const PRESETS = {
@@ -340,7 +340,7 @@ function fxLoop(now) {
 function fireStop() { if (FX.raf) { cancelAnimationFrame(FX.raf); FX.raf = 0; } }
 fx.append(el('i', 'ss'));   // привид (стиль «Привид»)
 function showFx(t, g) {
-  fx.classList.remove('on'); fireStop(); if (!t || !D.s.pe || drag || D.s.tpl === 'wall') return;
+  fx.classList.remove('on'); fireStop(); if (!t || !D.s.pe || drag || D.s.tpl === 'wall' || OptGate) return;
   if (fx.parentNode !== g) g.append(fx);
   fx.style.left = t.offsetLeft + 'px'; fx.style.top = t.offsetTop + 'px';
   fx.style.width = t.offsetWidth + 'px'; fx.style.height = t.offsetHeight + 'px';
@@ -686,6 +686,55 @@ $('#ck-now').onclick = async () => {
   try { await chrome.browsingData.removeCookies({ since: 0 }); b.textContent = '✓ ' + L('ck_done'); } catch { b.textContent = L('ck_deny'); }
   setTimeout(() => { b.textContent = L('ck_now'); }, 2500);
 };
+/* ---------- Режим оптимізації: стежить за частотою кадрів і апаратним забезпеченням, вимикає важкі ефекти на слабких ПК ----------
+   Логіка:
+   • «Автоматично» — раз на секунду рахуємо реальний FPS сторінки (ковзне середнє, щоб не смикалось).
+     Якщо кілька секунд поспіль FPS низький — вмикаємо «легкий» режим (OptGate=true, клас html.opt-lite):
+     глушимо неонове світіння/розмиття/анімації (CSS), вимикаємо 3D-нахил плиток і прев'ю-частинки під курсором (JS).
+     Коли кілька секунд поспіль усе знову швидко — самі вимикаємо «легкий» режим (тільки якщо увімкнули його самі, а не користувач вручну через «Завжди»).
+   • Слабке «з коробки» залізо (мало ядер/пам'яті) — економимо одразу при старті, а далі рішення приймає сам монітор кадрів.
+   • «Завжди» — легкий режим активний постійно, монітор кадрів не працює (нічого рахувати не треба).
+   • Плитки, їхні адреси й розташування цей режим ніколи не змінює — лише декоративні ефекти. */
+const OPT_HW_WEAK = (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory || 4) <= 2;
+let OptGate = false;   // true = «легкий» режим активний; перевіряють нахил плиток, прев'ю-частинки, цифровий дощ
+const OPT = { raf: 0, fCnt: 0, fT0: 0, ema: 60, lowN: 0, highN: 0, auto: false, booted: false };
+function optTxt() { const t = $('#opt-t'); if (t) t.textContent = L(D.s.opt ? 'sw_on' : 'sw_off'); }
+function optStatus() {
+  const s = $('#opt-st'); if (!s) return;
+  const hw = L('opt_hw', navigator.hardwareConcurrency || '?', navigator.deviceMemory || '?');
+  if (!D.s.opt) { s.textContent = L('opt_st_off'); return; }
+  const fps = D.s.opm === 'auto' ? ' · ' + L('opt_fps', Math.round(OPT.ema)) : '';
+  s.textContent = (OptGate ? L('opt_st_on') : L('opt_st_watch')) + ' · ' + hw + fps;
+}
+function optSetLite(on) {
+  if (OptGate === on) return; OptGate = on;
+  document.documentElement.classList.toggle('opt-lite', on);
+  optStatus();
+}
+function optMonitorStop() { if (OPT.raf) cancelAnimationFrame(OPT.raf); OPT.raf = 0; }
+function optFrame(now) {
+  OPT.raf = requestAnimationFrame(optFrame);
+  if (document.hidden) { OPT.fCnt = 0; OPT.fT0 = now; return; }   // вкладка не видно — рахунок кадрів нічого не означає
+  OPT.fCnt++;
+  if (now - OPT.fT0 < 1000) return;
+  const fps = OPT.fCnt * 1000 / (now - OPT.fT0); OPT.fCnt = 0; OPT.fT0 = now;
+  OPT.ema = OPT.ema * .7 + fps * .3;   // згладжуємо, щоб один короткий «затик» нічого не вмикав
+  const loT = OPT_HW_WEAK ? 50 : 42, hiT = OPT_HW_WEAK ? 56 : 52;
+  if (OPT.ema < loT) { OPT.lowN++; OPT.highN = 0; } else if (OPT.ema > hiT) { OPT.highN++; OPT.lowN = 0; } else { OPT.lowN = 0; OPT.highN = 0; }
+  if (!OptGate && OPT.lowN >= 3) { optSetLite(true); OPT.auto = true; OPT.lowN = 0; toast(L('opt_toast_on')); }
+  else if (OptGate && OPT.auto && OPT.highN >= 8) { optSetLite(false); OPT.auto = false; OPT.highN = 0; toast(L('opt_toast_off')); }
+  else optStatus();
+}
+function optMonitorStart() { if (OPT.raf) return; OPT.fCnt = 0; OPT.fT0 = performance.now(); OPT.raf = requestAnimationFrame(optFrame); }
+function optEval() {
+  if (typeof D === 'undefined' || !D || !D.s) return;
+  optTxt();
+  if (!D.s.opt) { optMonitorStop(); OPT.auto = false; optSetLite(false); optStatus(); return; }
+  if (D.s.opm === 'always') { optMonitorStop(); OPT.auto = false; optSetLite(true); optStatus(); return; }
+  optMonitorStart();
+  if (!OPT.booted) { OPT.booted = true; if (OPT_HW_WEAK) { optSetLite(true); OPT.auto = true; } }   // слабке залізо — одразу обережно, далі рішення за реальним FPS
+  optStatus();
+}
 let pncLast; async function applyS() {
   { const k = D.s.ck + '|' + D.s.ckm; if (k !== ckK) { const ask = ckK !== undefined; ckK = k; ckApply(ask && !!D.s.ck); } }
   { const k = [D.s.hc, D.s.hcp, D.s.hcw, D.s.hs, D.s.hsw, (D.s.hcl || []).join('|')].join(); if (k !== hcLast) { hcLast = k; hcSync(); pncTxt(); } }
@@ -813,7 +862,7 @@ const CATS = [
   ['cat_tiles', 's_tpl s_tiles s_icons s_titles s_wpre s_wlay s_wcurve s_whover', CI('<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>')],
   ['cat_look', 's_themes s_bg s_tilt s_pulse s_neon', CI('<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.2-.5-1.3.3-2.3 1.6-2.3H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>')],
   ['cat_nav', 's_tabs s_search', CI('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')],
-    ['cat_profile', 's_name s_cd s_alock s_hist s_panic s_prot s_lp s_ck', CI('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')]
+    ['cat_profile', 's_name s_cd s_alock s_hist s_panic s_prot s_lp s_ck s_opt', CI('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')]
 ];
 function sclApply() {
   document.querySelectorAll('#panel section.cldbl').forEach(s => { const k = secKey(s); s.classList.toggle('cld', !(D.s.scl || []).includes(k)); });
@@ -1300,7 +1349,7 @@ function bindGrid(g, getH) {
   g.addEventListener('mouseleave', () => { if (fxT) clr(fxT); fxT = null; fx.classList.remove('on'); g.classList.remove('urlover'); });
   let raf = 0;   // 3D-нахил і блик: один оновлюваний кадр за раз
   g.addEventListener('mousemove', e => {
-    const s = D.s; if (s.tpl === 'wall' || !(s.tilt || s.glare)) return;
+    const s = D.s; if (s.tpl === 'wall' || OptGate || !(s.tilt || s.glare)) return;
     const t = fxT; if (!t || raf) return; const cx = e.clientX, cy = e.clientY;
     raf = requestAnimationFrame(() => {
       raf = 0; if (fxT !== t) return;
@@ -1582,7 +1631,7 @@ document.addEventListener('input', e => {
   } else st[k] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? +(+i.value).toFixed(4) : i.value;
   if (i.type === 'range') setP(i);
   updDeps(); applyLater(); save();
-  if (k === 'ic') redraw(); else if (k === 'lang') useLang();
+  if (k === 'ic') redraw(); else if (k === 'lang') useLang(); else if (k === 'opt' || k === 'opm') optEval();
 });
 $('#bgfile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -1695,7 +1744,7 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = L(e.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', L(e.dataset.i18nAria)); });
   const ls = $('#lang'); ls.replaceChildren(new Option(L('lang_auto'), 'auto'), ...LANGS.map(([c, n]) => new Option(n, c)));
-  segInit(); cdForm(); catBuild(); catApply(); sclInit(); uiInit(); renderTabs(); redraw(); applyS(); hbTitle(); testBtn(); setPth();
+  segInit(); cdForm(); catBuild(); catApply(); sclInit(); optEval(); uiInit(); renderTabs(); redraw(); applyS(); hbTitle(); testBtn(); setPth();
   idle(() => { renderThemes($('#theme').value); renderEngines(); renderWpre(); sync(); balanceLater(); });   // панель налаштувань — не критична для першого кадру
 }
 const hbTitle = () => { const on = document.body.classList.contains('hid'), b = $('#hidebtn'); b.title = b.ariaLabel = L(on ? 'hide_off' : 'hide_on'); b.setAttribute('aria-pressed', on); };
@@ -1739,7 +1788,7 @@ const RAIN = (() => {
   document.addEventListener('visibilitychange', kick);
   addEventListener('resize', () => { if (on) size(); });
   return {
-    start() { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; on = true; cv.hidden = false; size(); kick(); },
+    start() { if (OptGate || matchMedia('(prefers-reduced-motion:reduce)').matches) return; on = true; cv.hidden = false; size(); kick(); },
     stop() { on = false; cancelAnimationFrame(raf); raf = 0; }
   };
 })();
