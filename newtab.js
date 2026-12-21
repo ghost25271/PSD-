@@ -21,7 +21,7 @@ const DEF = () => ({
     neon: true, nc: '#000000', nt: 2, nb: 'off', tr: 8, trv: 2, tg: 18, tcl: '#ff5900',
     pe: true, pm: 'ripple', ps: 4, pq: 'linear', pd: 'normal', pz: 18, pt: 2, pk: 1, pl: 40, pg: 6, pi: 1, pc: '#ea430b', pr: false, prv: 10,
     tilt: true, tm: 10, ts: 1.03, glare: true, rm: false, ta: true,
-    sb: true, st: true, pnc: true, prm: false, lpw: '7', lpb: true, ck: false, ckm: '3', pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], scl: [], opt: true, opm: 'auto', pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
+    sb: true, st: true, pnc: true, pncu: '', prm: false, lpw: '7', lpb: true, ck: false, ckm: '3', pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], scl: [], opt: true, opm: 'auto', pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
     tpl: 'flat', sc: 100, wver: 5, ic: 'google', icv: true, ics: 25, icl: 24, icver: 2, tpb: 'flat', ...WALL_DEF },
   p: [{ id: 'p1', name: L('p_home'), t: [mk('YouTube', 'https://www.youtube.com'), mk(L('eng_wiki'), 'https://' + LANG + '.wikipedia.org'), mk('GitHub', 'https://github.com'),
     mk('Alerts', 'https://alerts.in.ua/'), mk('VirusTotal', 'https://www.virustotal.com/gui/home/upload'), mk('DeepL', 'https://www.deepl.com/uk/translator'), mk('Old.m.ua', 'https://old.m.ua/ua/'), mk('Facebook', 'https://www.facebook.com/?locale=uk_UA'),
@@ -92,7 +92,7 @@ function splitPages(d) {
     limHit = 1;
   }
 }
-const NOSTYLE = new Set(['un', 'uns', 'unc', 'unz', 'cds', 'cd', 'al', 'alm', 'pnc', 'prm', 'lpw', 'lpb', 'ck', 'ckm', 'pmt', 'pmi', 'hc', 'hcp', 'hcw', 'hs', 'hsw', 'hcv', 'hcv2', 'hcl', 'opt', 'opm', 'pob', 'pth', 'lay', 'lv2', 'pcat', 'pop', 'pcs', 'pbs', 'w', 'h', 'gap', 'fs', 'tfs', 'foy', 'titles', 'tsh', 'cf', 'bi', 'rm', 'sb', 'sw', 'sn', 'se', 'st', 'lang', 'ic', 'ics', 'icp', 'tpb', 'sc', 'wver', 'wsc', 'wgap']);
+const NOSTYLE = new Set(['un', 'uns', 'unc', 'unz', 'cds', 'cd', 'al', 'alm', 'pnc', 'pncu', 'prm', 'lpw', 'lpb', 'ck', 'ckm', 'pmt', 'pmi', 'hc', 'hcp', 'hcw', 'hs', 'hsw', 'hcv', 'hcv2', 'hcl', 'opt', 'opm', 'pob', 'pth', 'lay', 'lv2', 'pcat', 'pop', 'pcs', 'pbs', 'w', 'h', 'gap', 'fs', 'tfs', 'foy', 'titles', 'tsh', 'cf', 'bi', 'rm', 'sb', 'sw', 'sn', 'se', 'st', 'lang', 'ic', 'ics', 'icp', 'tpb', 'sc', 'wver', 'wsc', 'wgap']);
 const styleKeys = () => Object.keys(DEF().s).filter(k => !NOSTYLE.has(k));
 const stylePick = s => { const o = {}; styleKeys().forEach(k => o[k] = s[k]); return o; };
 const PRESETS = {
@@ -606,6 +606,29 @@ function fitK(w, h, gp, wl, ce) {   // найбільший множник ма�
 const scMax = (k, kmax) => { const i = document.querySelector(`input[data-k=${k}]`); if (!i) return; const m = Math.max(+i.min + 10, Math.min(200, Math.floor(kmax * 100))); if (+i.max !== m) { i.max = m; setP(i); } };
 const pncTxt = () => { hcList(); const t = $('#pnc-t'); if (t) t.textContent = L(D.s.pnc !== false ? 'sw_on' : 'sw_off'); const u = $('#hc-t'); if (u) u.textContent = L(D.s.hc ? 'sw_on' : 'sw_off'); const v = $('#hs-t'); if (v) v.textContent = L(D.s.hs ? 'sw_on' : 'sw_off'); };
 const pncSync = () => { pncTxt(); try { chrome.storage.local.set({ pnc: D.s.pnc !== false }); } catch { } };   // окремий малий ключ для скрипта-перехоплювача (не тягнемо всі дані на кожен сайт)
+/* Куди веде «Привид»: власний сайт користувача (pncu) або Gmail за замовчуванням — фон читає лише цей малий ключ */
+function pncUrlNorm(v) {
+  v = (v || '').trim(); if (!v) return '';
+  if (!/^[a-z]+:\/\//i.test(v)) v = 'https://' + v;
+  let u; try { u = new URL(v); } catch { return ''; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+  if (u.hostname !== 'localhost' && !/^[a-z0-9\u0400-\u04ff-]+(\.[a-z0-9\u0400-\u04ff-]+)+$/i.test(u.hostname)) return '';
+  return u.href;
+}
+function pncUrlCur() { const s = $('#pnc-url-cur'); if (!s) return; s.textContent = D.s.pncu ? D.s.pncu : L('pnc_url_def'); }
+let pncuLast;
+const pncUrlSync = () => { pncUrlCur(); if (D.s.pncu === pncuLast) return; pncuLast = D.s.pncu; try { chrome.storage.local.set({ pncu: D.s.pncu || '' }); } catch { } };
+$('#pnc-url-btn').onclick = () => {
+  const r = $('#pnc-url-row'), i = $('#pnc-url-in');
+  r.hidden = !r.hidden; if (!r.hidden) { i.value = D.s.pncu || ''; i.focus(); }
+};
+function pncUrlSave() {
+  const i = $('#pnc-url-in'), v = pncUrlNorm(i.value);
+  if (i.value.trim() && !v) { i.classList.add('bad'); setTimeout(() => i.classList.remove('bad'), 600); return; }
+  D.s.pncu = v; save(); pncUrlSync(); $('#pnc-url-row').hidden = true;
+}
+$('#pnc-url-save').onclick = pncUrlSave;
+$('#pnc-url-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pncUrlSave(); } else if (e.key === 'Escape') { e.preventDefault(); $('#pnc-url-row').hidden = true; } });
 /* Автоочистка історії: малий ключ 'hc' читає фоновий скрипт; дозвіл «history» — необов'язковий, просимо при вмиканні */
 /* список сайтів, історія яких чиститься окремо від решти (повністю, незалежно від обраного періоду) */
 const hcNorm = v => { v = (v || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[\/?#:]/)[0]; return /^[a-z0-9\u0400-\u04ff-]+(\.[a-z0-9\u0400-\u04ff-]+)+$/.test(v) ? v : ''; };
@@ -739,6 +762,7 @@ let pncLast; async function applyS() {
   { const k = D.s.ck + '|' + D.s.ckm; if (k !== ckK) { const ask = ckK !== undefined; ckK = k; ckApply(ask && !!D.s.ck); } }
   { const k = [D.s.hc, D.s.hcp, D.s.hcw, D.s.hs, D.s.hsw, (D.s.hcl || []).join('|')].join(); if (k !== hcLast) { hcLast = k; hcSync(); pncTxt(); } }
   if (D.s.pnc !== pncLast) { pncLast = D.s.pnc; pncSync(); }
+  if (D.s.pncu !== pncuLast) pncUrlSync();
   pmSync();
   if (D.s.tpl !== 'wall' && D.p.some(p => p.nx)) {   // повернулись із 3D-стіни: автоматичні сторінки-продовження зливаються назад
     const sg = D.p.map(p => p.t.length).join(); mergePages(D);
@@ -1734,7 +1758,7 @@ $('#se-del').onclick = async () => {
 
 /* ---------- Мова інтерфейсу ---------- */
 function applyLang() {
-  if (typeof D !== 'undefined' && D && D.s) pncTxt();
+  if (typeof D !== 'undefined' && D && D.s) { pncTxt(); pncUrlCur(); }
   document.documentElement.lang = LANG; document.title = L('app');
   document.querySelectorAll('input[type=file]:not([hidden])').forEach(i => {   // власна кнопка «Вибрати файл» (рідний напис браузера не залежить від мови розширення)
     const b = el('button', 'fbtn'); b.type = 'button'; b.dataset.i18n = 'b_choose'; b.onclick = () => i.click(); i.before(b); i.hidden = true;

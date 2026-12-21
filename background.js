@@ -4,14 +4,17 @@ const mark = () => chrome.storage.session.set({ bt: Date.now() });
 chrome.runtime.onStartup.addListener(mark);
 chrome.runtime.onInstalled.addListener(async () => { const r = await chrome.storage.session.get('bt'); if (!r.bt) mark(); });
 
-// Паніка-клавіша: поточний сайт ховається (перехід на Gmail); якщо це вже Gmail — нічого не робимо
-const PANIC_URL = 'https://mail.google.com/mail/u/0/#inbox';
+// Паніка-клавіша: поточний сайт ховається (перехід на Gmail або на власний сайт користувача, якщо обрано в налаштуваннях); якщо це вже той сайт — нічого не робимо
+const PANIC_URL_DEF = 'https://mail.google.com/mail/u/0/#inbox';
 chrome.runtime.onMessage.addListener((m, s) => { if (m && m.t === 'panic' && s.tab) panic(s.tab); });
 async function panic(tab) {
-  if ((tab.url || '').startsWith('https://mail.google.com/')) return;
-  const [g] = await chrome.tabs.query({ url: 'https://mail.google.com/*' });
+  let url = PANIC_URL_DEF;
+  try { const r = await chrome.storage.local.get('pncu'); if (r.pncu) url = r.pncu; } catch { }
+  let origin; try { origin = new URL(url).origin; } catch { origin = 'https://mail.google.com'; }
+  if ((tab.url || '').startsWith(origin)) return;
+  const [g] = await chrome.tabs.query({ url: origin + '/*' });
   if (g) { await chrome.tabs.update(g.id, { active: true }); await chrome.windows.update(g.windowId, { focused: true }); }
-  else await chrome.tabs.create({ url: PANIC_URL });
+  else await chrome.tabs.create({ url });
 }
 
 // Вже відкриті вкладки не отримують скрипт автоматично — вставляємо його при встановленні/оновленні та старті браузера
