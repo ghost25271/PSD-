@@ -18,8 +18,8 @@ const WALL_PRE = [
 const DEF = () => ({
   s: { w: 150, h: 110, gap: 16, r: 16, fs: 13, foy: 0, un: '', uns: true, unc: '#fe6220', unz: 44, al: true, alm: '5', cds: true, cd: [{ t: 'до Нового Року', d: '2026-12-31', y: true }], tsh: true, tpos: 'on', cf: [], op: 1, bt: 'color', c1: '#1f2328', c2: '#40284a', bi: null, blur: 0, dim: 0.2,
     tfs: 13, tf: 'inherit', tw: false, ti: false, tsk: false, tskc: '#000000', tc: '#ffffff', 
-    neon: true, nc: '#000000', nt: 2, nb: 'off', tr: 8, trv: 2, tg: 18, tcl: '#ff5900',
-    pe: true, pm: 'ripple', ps: 4, pq: 'linear', pd: 'normal', pz: 18, pt: 2, pk: 1, pl: 40, pg: 6, pi: 1, pc: '#ea430b', pr: false, prv: 10,
+    neon: true, nc: '#ffffff', nt: 2, nb: 'off', tr: 8, trv: 2, tg: 18, tcl: '#ff5900',
+    pe: true, pm: 'snow', ps: 4, pq: 'linear', pd: 'normal', pz: 18, pt: 2, pk: 1, pl: 40, pg: 6, pi: 1, pc: '#ea430b', pr: false, prv: 10,
     tilt: true, tm: 10, ts: 1.03, glare: true, rm: false, ta: true,
     sb: true, st: true, pnc: true, pncu: '', prm: false, lpw: '7', lpb: true, ck: false, ckm: '3', pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], scl: [], opt: true, opm: 'auto', pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
     tpl: 'flat', sc: 100, wver: 5, ic: 'google', icv: true, ics: 25, icl: 24, icver: 2, tpb: 'flat', ...WALL_DEF },
