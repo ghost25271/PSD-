@@ -1254,6 +1254,7 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 
 .tile .lpd{position:absolute;left:7px;top:7px;width:11px;height:11px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 8px #ff3b3b;pointer-events:none;z-index:3}
 .tile .lpd.parked,.tile .lpd.err{background:#ffb000;box-shadow:0 0 8px #ffb000}
+.tile:has(.pin) .lpd{top:32px}   /* щоб не накладатись на іконку закріплення в тому ж куті */
 #lp-res.bad{color:#ff6b6b;border-color:rgba(255,107,107,.6);box-shadow:0 0 12px rgba(255,107,107,.35)}
 #bl[data-m=lp] #bl-g{columns:1;display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:52vh;padding-right:4px}
 #bl-f{display:flex;gap:8px;margin:0 0 12px}
