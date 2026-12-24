@@ -21,7 +21,7 @@ const DEF = () => ({
     neon: true, nc: '#ffffff', nt: 2, nb: 'off', tr: 8, trv: 2, tg: 18, tcl: '#ff5900',
     pe: true, pm: 'snow', ps: 4, pq: 'linear', pd: 'normal', pz: 18, pt: 2, pk: 1, pl: 40, pg: 6, pi: 1, pc: '#ea430b', pr: false, prv: 10,
     tilt: true, tm: 10, ts: 1.03, glare: true, rm: false, ta: true,
-    sb: true, st: true, pnc: true, pncu: '', prm: false, lpw: '7', lpb: true, ck: false, ckm: '3', pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], scl: [], opt: true, opm: 'auto', pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
+    sb: true, st: true, pnc: true, pncu: '', sun: false, sunLat: null, sunLon: null, sunCity: null, prm: false, lpw: '7', lpb: true, ck: false, ckm: '3', pmt: 'fake', pmi: '5', hc: false, hcp: '24', hcw: 'm', hs: false, hsw: 'm', hcl: [], scl: [], opt: true, opm: 'auto', pth: 'dark', lay: 'cat', pcat: 0, pop: 0, pcs: 0, pbs: 0, pob: -1,  sw: 560, sn: false, se: 'google', lang: 'auto',
     tpl: 'flat', sc: 100, wver: 5, ic: 'google', icv: true, ics: 25, icl: 24, icver: 2, tpb: 'flat', ...WALL_DEF },
   p: [{ id: 'p1', name: L('p_home'), t: [mk('YouTube', 'https://www.youtube.com'), mk(L('eng_wiki'), 'https://' + LANG + '.wikipedia.org'), mk('GitHub', 'https://github.com'),
     mk('Alerts', 'https://alerts.in.ua/'), mk('VirusTotal', 'https://www.virustotal.com/gui/home/upload'), mk('DeepL', 'https://www.deepl.com/uk/translator'), mk('Old.m.ua', 'https://old.m.ua/ua/'), mk('Facebook', 'https://www.facebook.com/?locale=uk_UA'),
@@ -92,7 +92,7 @@ function splitPages(d) {
     limHit = 1;
   }
 }
-const NOSTYLE = new Set(['un', 'uns', 'unc', 'unz', 'cds', 'cd', 'al', 'alm', 'pnc', 'pncu', 'prm', 'lpw', 'lpb', 'ck', 'ckm', 'pmt', 'pmi', 'hc', 'hcp', 'hcw', 'hs', 'hsw', 'hcv', 'hcv2', 'hcl', 'opt', 'opm', 'pob', 'pth', 'lay', 'lv2', 'pcat', 'pop', 'pcs', 'pbs', 'w', 'h', 'gap', 'fs', 'tfs', 'foy', 'titles', 'tsh', 'cf', 'bi', 'rm', 'sb', 'sw', 'sn', 'se', 'st', 'lang', 'ic', 'ics', 'icp', 'tpb', 'sc', 'wver', 'wsc', 'wgap']);
+const NOSTYLE = new Set(['un', 'uns', 'unc', 'unz', 'cds', 'cd', 'al', 'alm', 'pnc', 'pncu', 'sun', 'sunLat', 'sunLon', 'sunCity', 'prm', 'lpw', 'lpb', 'ck', 'ckm', 'pmt', 'pmi', 'hc', 'hcp', 'hcw', 'hs', 'hsw', 'hcv', 'hcv2', 'hcl', 'opt', 'opm', 'pob', 'pth', 'lay', 'lv2', 'pcat', 'pop', 'pcs', 'pbs', 'w', 'h', 'gap', 'fs', 'tfs', 'foy', 'titles', 'tsh', 'cf', 'bi', 'rm', 'sb', 'sw', 'sn', 'se', 'st', 'lang', 'ic', 'ics', 'icp', 'tpb', 'sc', 'wver', 'wsc', 'wgap']);
 const styleKeys = () => Object.keys(DEF().s).filter(k => !NOSTYLE.has(k));
 const stylePick = s => { const o = {}; styleKeys().forEach(k => o[k] = s[k]); return o; };
 const PRESETS = {
@@ -629,6 +629,139 @@ function pncUrlSave() {
 }
 $('#pnc-url-save').onclick = pncUrlSave;
 $('#pnc-url-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pncUrlSave(); } else if (e.key === 'Escape') { e.preventDefault(); $('#pnc-url-row').hidden = true; } });
+/* Бігучий рядок «схід/зеніт/захід/тривалість дня» — проста астрономічна формула (без мережі), координати або від navigator.geolocation, або введені вручну */
+const SUN_RAD = Math.PI / 180, SUN_J1970 = 2440588, SUN_J2000 = 2451545, SUN_OBL = SUN_RAD * 23.4397;
+const sunToJulian = d => d.valueOf() / 86400000 - 0.5 + SUN_J1970;
+const sunFromJulian = j => new Date((j + 0.5 - SUN_J1970) * 86400000);
+const sunMeanAnomaly = d => SUN_RAD * (357.5291 + 0.98560028 * d);
+function sunEclLon(M) { const C = SUN_RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)); return M + C + SUN_RAD * 102.9372 + Math.PI; }
+const sunDeclin = l => Math.asin(Math.sin(l) * Math.sin(SUN_OBL));
+const sunJulCycle = (d, lw) => Math.round(d - 0.0009 - lw / (2 * Math.PI));
+const sunApproxTr = (Ht, lw, n) => 0.0009 + (Ht + lw) / (2 * Math.PI) + n;
+const sunTransitJ = (ds, M, L) => SUN_J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+function sunTimes(date, lat, lon) {
+  const lw = SUN_RAD * -lon, phi = SUN_RAD * lat, d = sunToJulian(date) - SUN_J2000,
+    n = sunJulCycle(d, lw), ds = sunApproxTr(0, lw, n), M = sunMeanAnomaly(ds), L = sunEclLon(M),
+    dec = sunDeclin(L), Jnoon = sunTransitJ(ds, M, L), h0 = -0.833 * SUN_RAD,
+    cosH = (Math.sin(h0) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec));
+  const noon = sunFromJulian(Jnoon);
+  if (cosH < -1) return { rise: null, set: null, noon, polar: 1 };    // сонце не заходить (полярний день)
+  if (cosH > 1) return { rise: null, set: null, noon, polar: -1 };    // сонце не сходить (полярна ніч)
+  const w0 = Math.acos(cosH), a = sunApproxTr(w0, lw, n), Jset = sunTransitJ(a, M, L), Jrise = Jnoon - (Jset - Jnoon);
+  return { rise: sunFromJulian(Jrise), set: sunFromJulian(Jset), noon, polar: 0 };
+}
+const sunPad = n => String(n).padStart(2, '0');
+const sunFmtT = d => d ? sunPad(d.getHours()) + ':' + sunPad(d.getMinutes()) : '—';
+let SUN = { day: '', rise: null, noon: null, set: null, polar: 0 };
+function sunRecalc() {
+  const day = new Date().toDateString();
+  if (SUN.day === day) return;
+  SUN.day = day;
+  if (D.s.sunLat == null || D.s.sunLon == null) { SUN.rise = SUN.noon = SUN.set = null; SUN.polar = 0; return; }
+  const r = sunTimes(new Date(), D.s.sunLat, D.s.sunLon);
+  SUN.rise = r.rise; SUN.noon = r.noon; SUN.set = r.set; SUN.polar = r.polar;
+}
+/* Погода в тому ж бігучому рядку — ті самі координати, що й для сонця; безкоштовний Open-Meteo, без ключів, кеш на 30 хв */
+let WX = { key: '', t: 0, temp: null, code: null, wind: null, ok: false, loading: false };
+const WX_MAP = {
+  0: ['wx_clear', '☀️'], 1: ['wx_clear', '🌤'], 2: ['wx_cloudy', '⛅'], 3: ['wx_overcast', '☁️'],
+  45: ['wx_fog', '🌫'], 48: ['wx_fog', '🌫'],
+  51: ['wx_drizzle', '🌦'], 53: ['wx_drizzle', '🌦'], 55: ['wx_drizzle', '🌦'], 56: ['wx_drizzle', '🌦'], 57: ['wx_drizzle', '🌦'],
+  61: ['wx_rain', '🌧'], 63: ['wx_rain', '🌧'], 65: ['wx_rain', '🌧'], 66: ['wx_rain', '🌧'], 67: ['wx_rain', '🌧'],
+  71: ['wx_snow', '❄️'], 73: ['wx_snow', '❄️'], 75: ['wx_snow', '❄️'], 77: ['wx_snow', '❄️'],
+  80: ['wx_showers', '🌦'], 81: ['wx_showers', '🌦'], 82: ['wx_showers', '🌦'], 85: ['wx_snow', '🌨'], 86: ['wx_snow', '🌨'],
+  95: ['wx_storm', '⛈'], 96: ['wx_storm', '⛈'], 99: ['wx_storm', '⛈'],
+};
+async function wxFetch(lat, lon) {
+  const key = lat.toFixed(2) + ',' + lon.toFixed(2);
+  if (WX.loading) return;
+  if (WX.key === key && Date.now() - WX.t < 1800000) return;
+  WX.loading = true;
+  const prevOk = WX.ok && WX.key === key;
+  try {
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=auto`);
+    if (!res.ok) throw 0;
+    const j = await res.json();
+    WX.temp = Math.round(j.current.temperature_2m); WX.code = j.current.weather_code; WX.wind = Math.round(j.current.wind_speed_10m);
+    WX.ok = true;
+  } catch { WX.ok = prevOk; }
+  WX.key = key; WX.t = Date.now(); WX.loading = false;
+  sunRenderTicker();
+}
+function wxText() {
+  if (!WX.ok || WX.temp == null) return '';
+  const m = WX_MAP[WX.code] || ['wx_cloudy', '🌡'];
+  return m[1] + ' ' + (WX.temp > 0 ? '+' : '') + WX.temp + '°C, ' + L(m[0]) + (WX.wind != null ? ', ' + L('wx_wind', WX.wind) : '');
+}
+function sunText() {
+  sunRecalc();
+  const rise = SUN.polar === 1 ? L('sun_polar_day') : SUN.polar === -1 ? L('sun_polar_night') : sunFmtT(SUN.rise);
+  const set = SUN.polar === 1 ? L('sun_polar_day') : SUN.polar === -1 ? L('sun_polar_night') : sunFmtT(SUN.set);
+  let len = '—';
+  if (SUN.polar === 1) len = L('sun_len_full'); else if (SUN.polar === -1) len = L('sun_len_none');
+  else if (SUN.rise && SUN.set) { const ms = SUN.set - SUN.rise; let h = Math.floor(ms / 3600000), m = Math.round((ms % 3600000) / 60000); if (m === 60) { m = 0; h++; } len = L('sun_len_fmt', h, m); }
+  const parts = []; const w = wxText(); if (w) parts.push(w);
+  parts.push(L('sun_rise') + ': ' + rise, L('sun_noon') + ': ' + sunFmtT(SUN.noon), L('sun_set') + ': ' + set, L('sun_len') + ': ' + len);
+  return parts.join('   •   ');
+}
+function sunStatus() {
+  const s = $('#sun-st'); if (!s) return;
+  if (D.s.sunLat == null || D.s.sunLon == null) s.textContent = L('sun_st_nocoord');
+  else if (D.s.sunCity) s.textContent = L('sun_st_city', D.s.sunCity, D.s.sunLat.toFixed(3), D.s.sunLon.toFixed(3));
+  else s.textContent = L('sun_st_coord', D.s.sunLat.toFixed(3), D.s.sunLon.toFixed(3));
+  const ci = $('#sun-city-in'); if (ci && document.activeElement !== ci) ci.value = D.s.sunCity || '';
+}
+function sunRenderTicker() {
+  const w = $('#suw'); if (!w) return;
+  const on = !!(D.s.sun && D.s.sunLat != null && D.s.sunLon != null);
+  w.hidden = !on;
+  if (on) { wxFetch(D.s.sunLat, D.s.sunLon); const t = sunText(); w.querySelectorAll('.tkr-sp').forEach(sp => sp.textContent = t); }
+}
+function sunTxt() { const t = $('#sun-t'); if (t) t.textContent = L(D.s.sun ? 'sw_on' : 'sw_off'); }
+let sunLast;
+function sunEval() {
+  sunTxt(); sunStatus(); sunRenderTicker();
+  const key = D.s.sun + '|' + D.s.sunLat + '|' + D.s.sunLon;
+  sunLast = key;
+}
+/* Невеликий довідник міст (обласні центри + великі міста України, плюс кілька світових столиць для інших мов інтерфейсу) — щоб не питати геолокацію */
+const SUN_CITIES = {
+  'Київ': [50.4501, 30.5234], 'Харків': [49.9935, 36.2304], 'Одеса': [46.4825, 30.7233], 'Дніпро': [48.4647, 35.0462],
+  'Донецьк': [48.0159, 37.8028], 'Запоріжжя': [47.8388, 35.1396], 'Львів': [49.8397, 24.0297], 'Кривий Ріг': [47.9105, 33.3918],
+  'Миколаїв': [46.9750, 31.9946], 'Маріуполь': [47.0971, 37.5434], 'Луганськ': [48.5740, 39.3078], 'Вінниця': [49.2328, 28.4682],
+  'Макіївка': [48.0481, 37.9697], 'Сімферополь': [44.9521, 34.1024], 'Севастополь': [44.6166, 33.5254], 'Херсон': [46.6354, 32.6169],
+  'Полтава': [49.5883, 34.5514], 'Чернігів': [51.4982, 31.2893], 'Черкаси': [49.4444, 32.0598], 'Суми': [50.9077, 34.7981],
+  'Житомир': [50.2547, 28.6587], 'Хмельницький': [49.4229, 26.9871], 'Чернівці': [48.2921, 25.9358], 'Рівне': [50.6199, 26.2516],
+  'Івано-Франківськ': [48.9226, 24.7111], 'Кропивницький': [48.5079, 32.2623], 'Тернопіль': [49.5535, 25.5948], 'Луцьк': [50.7472, 25.3254],
+  'Ужгород': [48.6208, 22.2879], 'Біла Церква': [49.7950, 30.1310], 'Краматорськ': [48.7389, 37.5848], 'Мелітополь': [46.8432, 35.3652],
+  'Бердянськ': [46.7559, 36.7879], 'Павлоград': [48.5345, 35.8693], 'Слов\'янськ': [48.8613, 37.6050], 'Умань': [48.7484, 30.2217],
+  'Ізмаїл': [45.3522, 28.8353], 'Бровари': [50.5118, 30.7903], 'Нікополь': [47.5731, 34.3944], 'Южноукраїнськ': [47.8167, 31.1750],
+  'Лондон': [51.5074, -0.1278], 'Берлін': [52.5200, 13.4050], 'Париж': [48.8566, 2.3522], 'Рим': [41.9028, 12.4964],
+  'Мадрид': [40.4168, -3.7038], 'Амстердам': [52.3676, 4.9041], 'Токіо': [35.6762, 139.6503], 'Нью-Йорк': [40.7128, -74.0060],
+  'Варшава': [52.2297, 21.0122],
+};
+(() => { const dl = $('#sun-city-list'); if (dl) dl.innerHTML = Object.keys(SUN_CITIES).sort((a, b) => a.localeCompare(b, 'uk')).map(n => `<option value="${n}">`).join(''); })();
+function sunCityPick(name) {
+  const c = SUN_CITIES[name]; if (!c) return;
+  D.s.sunLat = c[0]; D.s.sunLon = c[1]; D.s.sunCity = name; D.s.sun = true; SUN.day = ''; save(); sunEval();
+}
+$('#sun-city-in').addEventListener('input', e => sunCityPick(e.target.value.trim()));
+$('#sun-city-in').addEventListener('change', e => sunCityPick(e.target.value.trim()));
+$('#sun-man-btn').onclick = () => {
+  const r = $('#sun-man-row'); r.hidden = !r.hidden;
+  if (!r.hidden) { $('#sun-lat-in').value = D.s.sunLat ?? ''; $('#sun-lon-in').value = D.s.sunLon ?? ''; $('#sun-lat-in').focus(); }
+};
+function sunManSave() {
+  const la = parseFloat($('#sun-lat-in').value), lo = parseFloat($('#sun-lon-in').value);
+  if (!isFinite(la) || !isFinite(lo) || la < -90 || la > 90 || lo < -180 || lo > 180) {
+    [$('#sun-lat-in'), $('#sun-lon-in')].forEach(i => { i.classList.add('bad'); setTimeout(() => i.classList.remove('bad'), 600); });
+    return;
+  }
+  D.s.sunLat = la; D.s.sunLon = lo; D.s.sunCity = null; D.s.sun = true; SUN.day = ''; save(); sunEval(); $('#sun-man-row').hidden = true;
+}
+$('#sun-man-save').onclick = sunManSave;
+[$('#sun-lat-in'), $('#sun-lon-in')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sunManSave(); } else if (e.key === 'Escape') { e.preventDefault(); $('#sun-man-row').hidden = true; } }));
+setInterval(() => { if (D.s && D.s.sun) sunRenderTicker(); }, 1200000);   // раз на ~20 хв — щоб і погода встигала оновлюватись (кеш у wxFetch все одно не дасть зайвих запитів)
 /* Автоочистка історії: малий ключ 'hc' читає фоновий скрипт; дозвіл «history» — необов'язковий, просимо при вмиканні */
 /* список сайтів, історія яких чиститься окремо від решти (повністю, незалежно від обраного періоду) */
 const hcNorm = v => { v = (v || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[\/?#:]/)[0]; return /^[a-z0-9\u0400-\u04ff-]+(\.[a-z0-9\u0400-\u04ff-]+)+$/.test(v) ? v : ''; };
@@ -763,6 +896,7 @@ let pncLast; async function applyS() {
   { const k = [D.s.hc, D.s.hcp, D.s.hcw, D.s.hs, D.s.hsw, (D.s.hcl || []).join('|')].join(); if (k !== hcLast) { hcLast = k; hcSync(); pncTxt(); } }
   if (D.s.pnc !== pncLast) { pncLast = D.s.pnc; pncSync(); }
   if (D.s.pncu !== pncuLast) pncUrlSync();
+  if ((D.s.sun + '|' + D.s.sunLat + '|' + D.s.sunLon) !== sunLast) sunEval();
   pmSync();
   if (D.s.tpl !== 'wall' && D.p.some(p => p.nx)) {   // повернулись із 3D-стіни: автоматичні сторінки-продовження зливаються назад
     const sg = D.p.map(p => p.t.length).join(); mergePages(D);
@@ -885,7 +1019,7 @@ const CATS = [
   ['cat_main', 's_lang s_ui s_data s_reset', CI('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>')],
   ['cat_tiles', 's_tpl s_tiles s_icons s_titles s_wpre s_wlay s_wcurve s_whover', CI('<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>')],
   ['cat_look', 's_themes s_bg s_tilt s_pulse s_neon', CI('<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.2-.5-1.3.3-2.3 1.6-2.3H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>')],
-  ['cat_nav', 's_tabs s_search', CI('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')],
+  ['cat_nav', 's_tabs s_search s_sun', CI('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')],
     ['cat_profile', 's_name s_cd s_alock s_hist s_panic s_prot s_lp s_ck s_opt', CI('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')]
 ];
 function sclApply() {
@@ -1758,7 +1892,7 @@ $('#se-del').onclick = async () => {
 
 /* ---------- Мова інтерфейсу ---------- */
 function applyLang() {
-  if (typeof D !== 'undefined' && D && D.s) { pncTxt(); pncUrlCur(); }
+  if (typeof D !== 'undefined' && D && D.s) { pncTxt(); pncUrlCur(); sunTxt(); sunStatus(); sunRenderTicker(); }
   document.documentElement.lang = LANG; document.title = L('app');
   document.querySelectorAll('input[type=file]:not([hidden])').forEach(i => {   // власна кнопка «Вибрати файл» (рідний напис браузера не залежить від мови розширення)
     const b = el('button', 'fbtn'); b.type = 'button'; b.dataset.i18n = 'b_choose'; b.onclick = () => i.click(); i.before(b); i.hidden = true;

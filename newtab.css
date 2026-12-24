@@ -124,7 +124,12 @@ html,body{height:100%}
 body{display:flex;flex-direction:column;overflow:hidden}
 header{flex:none;order:0}
 main{flex:1;min-height:0;order:2;overflow:auto;padding:28px 24px 24px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
-#sbw{flex:none;order:3;display:flex;justify-content:center;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#sbw{flex:none;order:3;display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#suw{position:relative;overflow:hidden;width:420px;max-width:42vw;height:46px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+#suw .tkr-tr{position:absolute;top:0;left:0;display:flex;align-items:center;height:100%;white-space:nowrap;will-change:transform;animation:tkr-scroll 26s linear infinite}
+#suw .tkr-sp{padding:0 24px;font-size:13px;letter-spacing:.2px;color:var(--fg,#e9ecf1);opacity:.82}
+@keyframes tkr-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){#suw .tkr-tr{animation:none}}
 .sbtop #sbw{order:1;padding:24px 16px 0}
 .nosb #sbw{display:none}
 #sb{display:flex;align-items:center;width:min(var(--sw,560px),100%);height:48px;border-radius:999px;background:rgba(22,24,30,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 6px 22px rgba(0,0,0,.3);overflow:hidden;transition:box-shadow .15s}
@@ -1123,6 +1128,7 @@ body[data-pth=light] input[type=checkbox]:not(.swx):focus-visible,#panel[data-th
 #panel .hcs{margin-top:8px}
 #panel .hct{margin:2px 0 6px;font-size:12.5px;font-weight:600;opacity:.85}
 #panel .hca{display:flex;gap:6px}
+#panel .hca[hidden]{display:none}   /* [hidden] сам по собі тут не спрацьовує — атрибутний селектор програє за специфічністю */
 #panel #hc-site{flex:1;min-width:0;height:var(--rh);padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:13px}
 #panel #hc-site:focus{outline:0;border-color:#8a4dff;box-shadow:0 0 10px rgba(138,77,255,.5)}
 #panel #hc-site.bad{border-color:#ff4d6a;box-shadow:0 0 10px rgba(255,77,106,.6)}
