@@ -724,43 +724,44 @@ function sunEval() {
   const key = D.s.sun + '|' + D.s.sunLat + '|' + D.s.sunLon;
   sunLast = key;
 }
-/* Невеликий довідник міст (обласні центри + великі міста України, плюс кілька світових столиць для інших мов інтерфейсу) — щоб не питати геолокацію */
-const SUN_CITIES = {
-  'Київ': [50.4501, 30.5234], 'Харків': [49.9935, 36.2304], 'Одеса': [46.4825, 30.7233], 'Дніпро': [48.4647, 35.0462],
-  'Донецьк': [48.0159, 37.8028], 'Запоріжжя': [47.8388, 35.1396], 'Львів': [49.8397, 24.0297], 'Кривий Ріг': [47.9105, 33.3918],
-  'Миколаїв': [46.9750, 31.9946], 'Маріуполь': [47.0971, 37.5434], 'Луганськ': [48.5740, 39.3078], 'Вінниця': [49.2328, 28.4682],
-  'Макіївка': [48.0481, 37.9697], 'Сімферополь': [44.9521, 34.1024], 'Севастополь': [44.6166, 33.5254], 'Херсон': [46.6354, 32.6169],
-  'Полтава': [49.5883, 34.5514], 'Чернігів': [51.4982, 31.2893], 'Черкаси': [49.4444, 32.0598], 'Суми': [50.9077, 34.7981],
-  'Житомир': [50.2547, 28.6587], 'Хмельницький': [49.4229, 26.9871], 'Чернівці': [48.2921, 25.9358], 'Рівне': [50.6199, 26.2516],
-  'Івано-Франківськ': [48.9226, 24.7111], 'Кропивницький': [48.5079, 32.2623], 'Тернопіль': [49.5535, 25.5948], 'Луцьк': [50.7472, 25.3254],
-  'Ужгород': [48.6208, 22.2879], 'Біла Церква': [49.7950, 30.1310], 'Краматорськ': [48.7389, 37.5848], 'Мелітополь': [46.8432, 35.3652],
-  'Бердянськ': [46.7559, 36.7879], 'Павлоград': [48.5345, 35.8693], 'Слов\'янськ': [48.8613, 37.6050], 'Умань': [48.7484, 30.2217],
-  'Ізмаїл': [45.3522, 28.8353], 'Бровари': [50.5118, 30.7903], 'Нікополь': [47.5731, 34.3944], 'Южноукраїнськ': [47.8167, 31.1750],
-  'Лондон': [51.5074, -0.1278], 'Берлін': [52.5200, 13.4050], 'Париж': [48.8566, 2.3522], 'Рим': [41.9028, 12.4964],
-  'Мадрид': [40.4168, -3.7038], 'Амстердам': [52.3676, 4.9041], 'Токіо': [35.6762, 139.6503], 'Нью-Йорк': [40.7128, -74.0060],
-  'Варшава': [52.2297, 21.0122],
-};
-(() => { const dl = $('#sun-city-list'); if (dl) dl.innerHTML = Object.keys(SUN_CITIES).sort((a, b) => a.localeCompare(b, 'uk')).map(n => `<option value="${n}">`).join(''); })();
-function sunCityPick(name) {
-  const c = SUN_CITIES[name]; if (!c) return;
-  D.s.sunLat = c[0]; D.s.sunLon = c[1]; D.s.sunCity = name; D.s.sun = true; SUN.day = ''; save(); sunEval();
+/* Живий пошук населених пунктів (включно з малими селами) через безкоштовний геосервіс Open-Meteo — той самий провайдер, що й для погоди, без ключів */
+let SUN_GEO = {};          // підпис у списку -> [lat, lon]
+let sunGeoTimer = null, sunGeoSeq = 0;
+function sunGeoLabel(r) {
+  const parts = [r.name];
+  if (r.admin1 && r.admin1 !== r.name) parts.push(r.admin1);
+  if (r.country) parts.push(r.country);
+  return parts.join(', ');
 }
-$('#sun-city-in').addEventListener('input', e => sunCityPick(e.target.value.trim()));
-$('#sun-city-in').addEventListener('change', e => sunCityPick(e.target.value.trim()));
-$('#sun-man-btn').onclick = () => {
-  const r = $('#sun-man-row'); r.hidden = !r.hidden;
-  if (!r.hidden) { $('#sun-lat-in').value = D.s.sunLat ?? ''; $('#sun-lon-in').value = D.s.sunLon ?? ''; $('#sun-lat-in').focus(); }
-};
-function sunManSave() {
-  const la = parseFloat($('#sun-lat-in').value), lo = parseFloat($('#sun-lon-in').value);
-  if (!isFinite(la) || !isFinite(lo) || la < -90 || la > 90 || lo < -180 || lo > 180) {
-    [$('#sun-lat-in'), $('#sun-lon-in')].forEach(i => { i.classList.add('bad'); setTimeout(() => i.classList.remove('bad'), 600); });
-    return;
-  }
-  D.s.sunLat = la; D.s.sunLon = lo; D.s.sunCity = null; D.s.sun = true; SUN.day = ''; save(); sunEval(); $('#sun-man-row').hidden = true;
+async function sunGeoSearch(q) {
+  const dl = $('#sun-city-list'); if (!dl) return;
+  if (!q || q.trim().length < 2) { dl.innerHTML = ''; SUN_GEO = {}; return; }
+  const seq = ++sunGeoSeq;
+  try {
+    const lang = (D.s.lang || 'uk').slice(0, 2);
+    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.trim())}&count=8&language=${lang}&format=json`);
+    if (!res.ok || seq !== sunGeoSeq) return;
+    const j = await res.json();
+    if (seq !== sunGeoSeq) return;
+    SUN_GEO = {}; dl.innerHTML = '';
+    (j.results || []).forEach(r => {
+      const label = sunGeoLabel(r);
+      SUN_GEO[label] = [r.latitude, r.longitude];
+      const opt = document.createElement('option'); opt.value = label; dl.appendChild(opt);
+    });
+  } catch { /* немає мережі чи сервіс недоступний — просто без підказок цього разу */ }
 }
-$('#sun-man-save').onclick = sunManSave;
-[$('#sun-lat-in'), $('#sun-lon-in')].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sunManSave(); } else if (e.key === 'Escape') { e.preventDefault(); $('#sun-man-row').hidden = true; } }));
+function sunCityPick(label) {
+  const c = SUN_GEO[label]; if (!c) return;
+  D.s.sunLat = c[0]; D.s.sunLon = c[1]; D.s.sunCity = label; D.s.sun = true; SUN.day = ''; WX.key = ''; save(); sunEval();
+}
+$('#sun-city-in').addEventListener('input', e => {
+  const v = e.target.value.trim();
+  if (SUN_GEO[v]) { sunCityPick(v); return; }   // вибір зі списку підказок (datalist теж шле 'input')
+  clearTimeout(sunGeoTimer);
+  sunGeoTimer = setTimeout(() => sunGeoSearch(v), 350);
+});
+$('#sun-city-in').addEventListener('change', e => { const v = e.target.value.trim(); if (SUN_GEO[v]) sunCityPick(v); });
 setInterval(() => { if (D.s && D.s.sun) sunRenderTicker(); }, 1200000);   // раз на ~20 хв — щоб і погода встигала оновлюватись (кеш у wxFetch все одно не дасть зайвих запитів)
 /* Автоочистка історії: малий ключ 'hc' читає фоновий скрипт; дозвіл «history» — необов'язковий, просимо при вмиканні */
 /* список сайтів, історія яких чиститься окремо від решти (повністю, незалежно від обраного періоду) */

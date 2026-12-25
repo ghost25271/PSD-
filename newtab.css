@@ -124,8 +124,8 @@ html,body{height:100%}
 body{display:flex;flex-direction:column;overflow:hidden}
 header{flex:none;order:0}
 main{flex:1;min-height:0;order:2;overflow:auto;padding:28px 24px 24px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
-#sbw{flex:none;order:3;display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px))}
-#suw{position:relative;overflow:hidden;width:420px;max-width:42vw;height:46px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+#sbw{flex:none;order:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#suw{position:relative;overflow:hidden;width:min(900px,100%);max-width:calc(100% - 32px);height:40px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
 #suw .tkr-tr{position:absolute;top:0;left:0;display:flex;align-items:center;height:100%;white-space:nowrap;will-change:transform;animation:tkr-scroll 26s linear infinite}
 #suw .tkr-sp{padding:0 24px;font-size:13px;letter-spacing:.2px;color:var(--fg,#e9ecf1);opacity:.82}
 @keyframes tkr-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
