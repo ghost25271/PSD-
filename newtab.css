@@ -1604,4 +1604,5 @@ body.updb #updbtn svg{animation:updr 1s linear infinite}
 html.opt-lite *, html.opt-lite *::before, html.opt-lite *::after{animation-play-state:paused!important;transition-duration:0s!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.opt-lite .tilt .tile:hover, html.opt-lite .tilt #fx.on{transform:none!important}
 html.opt-lite #cd .cdi::before{display:none!important}
+html.opt-lite #suw .tkr-tr{animation-play-state:running!important}   /* бігучий рядок виключено з режиму «Оптимізація»: без руху більшість тексту взагалі не видно, це не косметика */
 #opt-st{opacity:.72;font-size:12px}
