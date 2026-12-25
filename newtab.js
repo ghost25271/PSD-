@@ -715,7 +715,16 @@ function sunRenderTicker() {
   const w = $('#suw'); if (!w) return;
   const on = !!(D.s.sun && D.s.sunLat != null && D.s.sunLon != null);
   w.hidden = !on;
-  if (on) { wxFetch(D.s.sunLat, D.s.sunLon); const t = sunText(); w.querySelectorAll('.tkr-sp').forEach(sp => sp.textContent = t); }
+  if (!on) return;
+  wxFetch(D.s.sunLat, D.s.sunLon);
+  const t = sunText();
+  const spans = w.querySelectorAll('.tkr-sp');
+  spans.forEach(sp => sp.textContent = t);
+  // якщо весь текст і так влазить у смугу — рух не потрібен: вимикаємо анімацію
+  // й ховаємо другу (дублюючу) копію тексту, щоб вона не «вилазила» збоку
+  const sp0 = spans[0];
+  const fits = sp0 && sp0.scrollWidth <= w.clientWidth;
+  w.classList.toggle('fit', fits);
 }
 function sunTxt() { const t = $('#sun-t'); if (t) t.textContent = L(D.s.sun ? 'sw_on' : 'sw_off'); }
 let sunLast;
@@ -1139,6 +1148,7 @@ function renderTabs() {
   tLast = D.cur; tabsLayout(false);
 }
 let tRz = 0; addEventListener('resize', () => { clearTimeout(tRz); tRz = setTimeout(() => tV && tabsLayout(false), 120); });
+let sunRz = 0; addEventListener('resize', () => { clearTimeout(sunRz); sunRz = setTimeout(() => D.s && D.s.sun && sunRenderTicker(), 150); });
 function favImg(u, txt, px) {
   const im = new Image(); im.alt = ''; im.decoding = 'async';
   const local = () => { im.onload = null; im.onerror = () => im.replaceWith(document.createTextNode((txt || '?')[0].toUpperCase())); im.src = favLocal(u || '', px); };

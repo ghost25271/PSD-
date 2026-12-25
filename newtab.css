@@ -128,6 +128,9 @@ main{flex:1;min-height:0;order:2;overflow:auto;padding:28px 24px 24px;scrollbar-
 #suw{position:relative;overflow:hidden;width:min(900px,100%);max-width:calc(100% - 32px);height:40px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
 #suw .tkr-tr{position:absolute;top:0;left:0;display:flex;align-items:center;height:100%;white-space:nowrap;will-change:transform;animation:tkr-scroll 26s linear infinite}
 #suw .tkr-sp{padding:0 24px;font-size:13px;letter-spacing:.2px;color:var(--fg,#e9ecf1);opacity:.82}
+#suw.fit{mask-image:none}
+#suw.fit .tkr-tr{position:static;width:100%;justify-content:center;animation:none;transform:none}
+#suw.fit .tkr-sp:nth-of-type(2){display:none}
 @keyframes tkr-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){#suw .tkr-tr{animation:none}}
 .sbtop #sbw{order:1;padding:24px 16px 0}
