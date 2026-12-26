@@ -788,18 +788,24 @@ async function sunGeoSearch(q, el, autofill) {
     SUN_GEO[label] = [r.latitude, r.longitude];
     const opt = document.createElement('option'); opt.value = label; dl.appendChild(opt);
   });
+  // чи людина ще не встигла змінити текст, поки тривав запит (перевіряємо ДО автодоповнення,
+  // бо воно само змінює el.value — інакше наступна перевірка на збіг тексту завжди провалювалась би)
+  const stillSame = !!(el && el.value.trim() === q);
   // автодоповнення прямо в полі вводу: якщо перший знайдений варіант починається з того, що людина ввела,
   // дописуємо решту назви і виділяємо її — достатньо просто продовжити друк або натиснути Enter, щоб прийняти
-  if (autofill && el && results.length && document.activeElement === el && el.value.trim() === q) {
+  let filled = false;
+  if (autofill && stillSame && el.isConnected && results.length) {
     const first = sunGeoLabel(results[0]);
     if (sunGeoNorm(first).startsWith(sunGeoNorm(q)) && first.length > q.length) {
       const start = el.value.length;
       el.value = first;
       el.setSelectionRange(start, first.length);
+      filled = true;
     }
   }
   // видимий результат пошуку — щоб було зрозуміло, що саме сталося (знайдено/не знайдено/немає мережі), а не просто тиша
-  if (st && document.activeElement === el) {
+  // (коли вже само дописалось — текст поля й так усе каже, окремий статус тут зайвий)
+  if (st && stillSame && !filled) {
     if (results.length) st.textContent = L('sun_st_found', String(results.length));
     else if (anyOk) st.textContent = L('sun_st_notfound', q);
     else st.textContent = L('sun_st_neterr');
@@ -813,6 +819,9 @@ $('#sun-city-in').addEventListener('input', e => {
   const el = e.target, v = el.value.trim();
   if (SUN_GEO[v]) { sunCityPick(v); return; }   // вибір зі списку підказок (datalist теж шле 'input')
   clearTimeout(sunGeoTimer);
+  const st = $('#sun-st');
+  // оновлюємо статус одразу (ще до дебаунсу й мережевого запиту) — щоб було видно, що поле взагалі реагує на друк
+  if (st) st.textContent = v.length >= 2 ? L('sun_st_searching', v) : L('sun_st_nocoord');
   const insert = !e.inputType || e.inputType.startsWith('insert');   // автодоповнюємо лише коли людина друкує, не коли стирає
   sunGeoTimer = setTimeout(() => sunGeoSearch(v, el, insert), 350);
 });
@@ -824,7 +833,6 @@ $('#sun-city-in').addEventListener('keydown', e => {
   const v = el.value.trim();
   if (SUN_GEO[v]) sunCityPick(v);
 });
-$('#sun-city-in').addEventListener('blur', () => sunStatus());   // повертаємо звичайний статус (поточне місто/координати), якщо пошук так ні на чому й не зупинився
 setInterval(() => { if (!document.hidden && D.s && D.s.sun) sunRenderTicker(); }, 1200000);   // раз на ~20 хв, і тільки поки вкладка активна — щоб не смикати мережу у фоні
 /* Автоочистка історії: малий ключ 'hc' читає фоновий скрипт; дозвіл «history» — необов'язковий, просимо при вмиканні */
 /* список сайтів, історія яких чиститься окремо від решти (повністю, незалежно від обраного періоду) */
