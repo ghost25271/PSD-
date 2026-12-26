@@ -748,10 +748,10 @@ async function sunGeoFetch(q, lang) {
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
   try {
     const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=${lang}&format=json`, { signal: ac.signal });
-    if (!res.ok) return [];
+    if (!res.ok) return { ok: false, results: [] };
     const j = await res.json();
-    return j.results || [];
-  } catch { return []; }
+    return { ok: true, results: j.results || [] };
+  } catch { return { ok: false, results: [] }; }   // мережа недоступна, запит заблоковано (напр. блокувальником реклами) чи сервіс недоступний
   finally { clearTimeout(to); }
 }
 const sunGeoNorm = s => s.toLowerCase().replace(/['’ʼ]/g, '').replace(/[-\s]+/g, ' ').trim();
@@ -760,22 +760,25 @@ async function sunGeoSearch(q, el, autofill) {
   q = (q || '').trim();
   if (q.length < 2) { dl.innerHTML = ''; SUN_GEO = {}; return; }
   const seq = ++sunGeoSeq;
+  const st = $('#sun-st'); if (st && document.activeElement === el) st.textContent = L('sun_st_searching', q);
   const lang = (D.s.lang || 'uk').slice(0, 2);
   // невеликі села геосервіс іноді індексує з дефісом замість пробілу (чи навпаки) —
   // тож якщо перший запит нічого не дав, пробуємо інші варіанти написання
   const variants = [q];
   if (/[\s-]/.test(q)) { variants.push(q.replace(/\s+/g, '-')); variants.push(q.replace(/-+/g, ' ')); }
-  let results = [];
+  let results = [], anyOk = false;
   for (const v of variants) {
-    results = await sunGeoFetch(v, lang);
+    const r = await sunGeoFetch(v, lang);
     if (seq !== sunGeoSeq) return;
+    anyOk = anyOk || r.ok; results = r.results;
     if (results.length) break;
   }
   // якщо мовою інтерфейсу нічого не знайшлося — деякі малі населені пункти в базі є лише з латинською/англійською назвою
   if (!results.length && lang !== 'en') {
     for (const v of variants) {
-      results = await sunGeoFetch(v, 'en');
+      const r = await sunGeoFetch(v, 'en');
       if (seq !== sunGeoSeq) return;
+      anyOk = anyOk || r.ok; results = r.results;
       if (results.length) break;
     }
   }
@@ -794,6 +797,12 @@ async function sunGeoSearch(q, el, autofill) {
       el.value = first;
       el.setSelectionRange(start, first.length);
     }
+  }
+  // видимий результат пошуку — щоб було зрозуміло, що саме сталося (знайдено/не знайдено/немає мережі), а не просто тиша
+  if (st && document.activeElement === el) {
+    if (results.length) st.textContent = L('sun_st_found', String(results.length));
+    else if (anyOk) st.textContent = L('sun_st_notfound', q);
+    else st.textContent = L('sun_st_neterr');
   }
 }
 function sunCityPick(label) {
@@ -815,6 +824,7 @@ $('#sun-city-in').addEventListener('keydown', e => {
   const v = el.value.trim();
   if (SUN_GEO[v]) sunCityPick(v);
 });
+$('#sun-city-in').addEventListener('blur', () => sunStatus());   // повертаємо звичайний статус (поточне місто/координати), якщо пошук так ні на чому й не зупинився
 setInterval(() => { if (!document.hidden && D.s && D.s.sun) sunRenderTicker(); }, 1200000);   // раз на ~20 хв, і тільки поки вкладка активна — щоб не смикати мережу у фоні
 /* Автоочистка історії: малий ключ 'hc' читає фоновий скрипт; дозвіл «history» — необов'язковий, просимо при вмиканні */
 /* список сайтів, історія яких чиститься окремо від решти (повністю, незалежно від обраного періоду) */
