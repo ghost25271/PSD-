@@ -754,13 +754,13 @@ async function sunGeoFetch(q, lang) {
   } catch { return { ok: false, results: [] }; }   // мережа недоступна, запит заблоковано (напр. блокувальником реклами) чи сервіс недоступний
   finally { clearTimeout(to); }
 }
-const sunGeoNorm = s => s.toLowerCase().replace(/['’ʼ]/g, '').replace(/[-\s]+/g, ' ').trim();
-async function sunGeoSearch(q, el, autofill) {
-  const dl = $('#sun-city-list'); if (!dl) return;
+async function sunGeoSearch(q) {
+  const dd = $('#sun-city-dd'); if (!dd) return;
   q = (q || '').trim();
-  if (q.length < 2) { dl.innerHTML = ''; SUN_GEO = {}; return; }
+  const st = $('#sun-st');
+  if (q.length < 2) { sunDdClose(); SUN_GEO = {}; return; }
   const seq = ++sunGeoSeq;
-  const st = $('#sun-st'); if (st && document.activeElement === el) st.textContent = L('sun_st_searching', q);
+  if (st) st.textContent = L('sun_st_searching', q);
   const lang = (D.s.lang || 'uk').slice(0, 2);
   // невеликі села геосервіс іноді індексує з дефісом замість пробілу (чи навпаки) —
   // тож якщо перший запит нічого не дав, пробуємо інші варіанти написання
@@ -782,30 +782,12 @@ async function sunGeoSearch(q, el, autofill) {
       if (results.length) break;
     }
   }
-  SUN_GEO = {}; dl.innerHTML = '';
-  results.forEach(r => {
-    const label = sunGeoLabel(r);
-    SUN_GEO[label] = [r.latitude, r.longitude];
-    const opt = document.createElement('option'); opt.value = label; dl.appendChild(opt);
-  });
-  // чи людина ще не встигла змінити текст, поки тривав запит (перевіряємо ДО автодоповнення,
-  // бо воно само змінює el.value — інакше наступна перевірка на збіг тексту завжди провалювалась би)
-  const stillSame = !!(el && el.value.trim() === q);
-  // автодоповнення прямо в полі вводу: якщо перший знайдений варіант починається з того, що людина ввела,
-  // дописуємо решту назви і виділяємо її — достатньо просто продовжити друк або натиснути Enter, щоб прийняти
-  let filled = false;
-  if (autofill && stillSame && el.isConnected && results.length) {
-    const first = sunGeoLabel(results[0]);
-    if (sunGeoNorm(first).startsWith(sunGeoNorm(q)) && first.length > q.length) {
-      const start = el.value.length;
-      el.value = first;
-      el.setSelectionRange(start, first.length);
-      filled = true;
-    }
-  }
-  // видимий результат пошуку — щоб було зрозуміло, що саме сталося (знайдено/не знайдено/немає мережі), а не просто тиша
-  // (коли вже само дописалось — текст поля й так усе каже, окремий статус тут зайвий)
-  if (st && stillSame && !filled) {
+  const el = $('#sun-city-in');
+  if (el && el.value.trim() !== q) return;   // людина вже встигла змінити текст — цей результат застарів
+  SUN_GEO = {};
+  results.forEach(r => { SUN_GEO[sunGeoLabel(r)] = [r.latitude, r.longitude]; });
+  sunDdRender(results.map(sunGeoLabel));
+  if (st) {
     if (results.length) st.textContent = L('sun_st_found', String(results.length));
     else if (anyOk) st.textContent = L('sun_st_notfound', q);
     else st.textContent = L('sun_st_neterr');
@@ -814,25 +796,54 @@ async function sunGeoSearch(q, el, autofill) {
 function sunCityPick(label) {
   const c = SUN_GEO[label]; if (!c) return;
   D.s.sunLat = c[0]; D.s.sunLon = c[1]; D.s.sunCity = label; D.s.sun = true; SUN.day = ''; WX.key = ''; save(); sunEval();
+  const el = $('#sun-city-in'); if (el) el.value = label;
+  sunDdClose();
+}
+/* Звичайний клікабельний список підказок під полем (замість нативного datalist, який у вас взагалі не відкривався) */
+let sunDdHi = -1;   // індекс підсвіченого варіанту (для стрілок клавіатури)
+function sunDdClose() { const dd = $('#sun-city-dd'); if (dd) { dd.hidden = true; dd.innerHTML = ''; } sunDdHi = -1; }
+function sunDdRender(labels) {
+  const dd = $('#sun-city-dd'); if (!dd) return;
+  sunDdHi = -1;
+  if (!labels.length) { sunDdClose(); return; }
+  dd.innerHTML = '';
+  labels.forEach(label => {
+    const o = el('div', 'aco'); o.textContent = label; o.setAttribute('role', 'option');
+    o.addEventListener('mousedown', e => { e.preventDefault(); sunCityPick(label); });   // mousedown (не click) — щоб спрацювало раніше за blur поля
+    dd.appendChild(o);
+  });
+  dd.hidden = false;
+}
+function sunDdMove(step) {
+  const dd = $('#sun-city-dd'); if (!dd || dd.hidden) return;
+  const opts = [...dd.children]; if (!opts.length) return;
+  sunDdHi = (sunDdHi + step + opts.length) % opts.length;
+  opts.forEach((o, i) => o.classList.toggle('hl', i === sunDdHi));
+  opts[sunDdHi].scrollIntoView({ block: 'nearest' });
 }
 $('#sun-city-in').addEventListener('input', e => {
-  const el = e.target, v = el.value.trim();
-  if (SUN_GEO[v]) { sunCityPick(v); return; }   // вибір зі списку підказок (datalist теж шле 'input')
+  const v = e.target.value.trim();
   clearTimeout(sunGeoTimer);
   const st = $('#sun-st');
   // оновлюємо статус одразу (ще до дебаунсу й мережевого запиту) — щоб було видно, що поле взагалі реагує на друк
   if (st) st.textContent = v.length >= 2 ? L('sun_st_searching', v) : L('sun_st_nocoord');
-  const insert = !e.inputType || e.inputType.startsWith('insert');   // автодоповнюємо лише коли людина друкує, не коли стирає
-  sunGeoTimer = setTimeout(() => sunGeoSearch(v, el, insert), 350);
+  sunGeoTimer = setTimeout(() => sunGeoSearch(v), 350);
 });
-$('#sun-city-in').addEventListener('change', e => { const v = e.target.value.trim(); if (SUN_GEO[v]) sunCityPick(v); });
 $('#sun-city-in').addEventListener('keydown', e => {
+  const dd = $('#sun-city-dd');
+  if (e.key === 'ArrowDown' && dd && !dd.hidden) { e.preventDefault(); sunDdMove(1); return; }
+  if (e.key === 'ArrowUp' && dd && !dd.hidden) { e.preventDefault(); sunDdMove(-1); return; }
+  if (e.key === 'Escape') { sunDdClose(); return; }
   if (e.key !== 'Enter') return;
-  const el = e.target;
-  if (el.selectionStart !== el.selectionEnd) el.setSelectionRange(el.value.length, el.value.length);   // Enter приймає автодоповнений текст
-  const v = el.value.trim();
-  if (SUN_GEO[v]) sunCityPick(v);
+  if (dd && !dd.hidden) {
+    e.preventDefault();
+    const opts = [...dd.children];
+    const pick = sunDdHi >= 0 ? opts[sunDdHi] : opts[0];   // нічого не виділено стрілками — приймаємо перший (найкращий) варіант
+    if (pick) sunCityPick(pick.textContent);
+  }
 });
+$('#sun-city-in').addEventListener('focus', e => { const v = e.target.value.trim(); if (v.length >= 2 && Object.keys(SUN_GEO).length) sunDdRender(Object.keys(SUN_GEO)); });
+document.addEventListener('mousedown', e => { if (!e.target.closest('.acwrap')) sunDdClose(); });
 setInterval(() => { if (!document.hidden && D.s && D.s.sun) sunRenderTicker(); }, 1200000);   // раз на ~20 хв, і тільки поки вкладка активна — щоб не смикати мережу у фоні
 /* Автоочистка історії: малий ключ 'hc' читає фоновий скрипт; дозвіл «history» — необов'язковий, просимо при вмиканні */
 /* список сайтів, історія яких чиститься окремо від решти (повністю, незалежно від обраного періоду) */

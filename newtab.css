@@ -192,6 +192,11 @@ main{scrollbar-gutter:stable both-edges}
 #panel .chip:hover{background:#343a46}
 #panel .chip.on{background:var(--cherry);box-shadow:none}
 .hint{display:block;margin:2px 0;font-size:11px;opacity:.6}
+.acwrap{position:relative}
+.ac-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;max-height:220px;overflow-y:auto;background:#20232b;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1px #3a3f4b;padding:4px}
+.ac-menu .aco{padding:6px 10px;border-radius:6px;font-size:12.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-menu .aco:hover,.ac-menu .aco.hl{background:#343a46}
+.ac-menu .aco.hl{box-shadow:inset 0 0 0 1px #4ade80}
 
 /* знімок сторінки: максимальна чіткість + логотип сайту */
 .fill{image-rendering:auto}
