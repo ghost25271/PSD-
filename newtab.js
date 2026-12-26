@@ -754,6 +754,25 @@ async function sunGeoFetch(q, lang) {
   } catch { return { ok: false, results: [] }; }   // мережа недоступна, запит заблоковано (напр. блокувальником реклами) чи сервіс недоступний
   finally { clearTimeout(to); }
 }
+const SUN_TRL = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'ж': 'zh', 'з': 'z', 'и': 'y', 'і': 'i', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch', 'ь': '', '’': '', '\'': '', 'э': 'e', 'ы': 'y', 'ъ': '' };
+function sunTranslit(s) {   // спрощена укр. транслітерація латиницею (держстандарт 2010) — геосервіс часто
+  return s.split(/([\s-]+)/).map(w => {                // шукає лише за латинською назвою навіть для кириличного запиту
+    if (/^[\s-]*$/.test(w)) return w;
+    let out = '';
+    for (let i = 0; i < w.length; i++) {
+      const ch = w[i], lo = ch.toLowerCase(), cap = ch !== lo, start = i === 0;
+      let piece;
+      if (lo === 'є') piece = start ? 'ye' : 'ie';
+      else if (lo === 'ї') piece = start ? 'yi' : 'i';
+      else if (lo === 'й') piece = start ? 'y' : 'i';
+      else if (lo === 'ю') piece = start ? 'yu' : 'iu';
+      else if (lo === 'я') piece = start ? 'ya' : 'ia';
+      else { piece = SUN_TRL[lo]; if (piece == null) piece = lo; }
+      out += cap && piece ? piece[0].toUpperCase() + piece.slice(1) : piece;
+    }
+    return out;
+  }).join('');
+}
 async function sunGeoSearch(q) {
   const dd = $('#sun-city-dd'); if (!dd) return;
   q = (q || '').trim();
@@ -766,6 +785,12 @@ async function sunGeoSearch(q) {
   // тож якщо перший запит нічого не дав, пробуємо інші варіанти написання
   const variants = [q];
   if (/[\s-]/.test(q)) { variants.push(q.replace(/\s+/g, '-')); variants.push(q.replace(/-+/g, ' ')); }
+  // геосервіс (GeoNames) часто індексує назви лише латиницею — тож кириличний запит сам собою
+  // нерідко не знаходить навіть відомі міста; додаємо транслітерований варіант як ще одну спробу
+  if (/[\u0400-\u04ff]/.test(q)) {
+    const tr = sunTranslit(q);
+    if (tr && tr.toLowerCase() !== q.toLowerCase()) variants.push(tr);
+  }
   let results = [], anyOk = false;
   for (const v of variants) {
     const r = await sunGeoFetch(v, lang);
