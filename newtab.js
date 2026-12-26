@@ -679,7 +679,10 @@ async function wxFetch(lat, lon) {
   WX.loading = true;
   const prevOk = WX.ok && WX.key === key;
   try {
-    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=auto`);
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 10000);
+    let res;
+    try { res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=auto`, { signal: ac.signal }); }
+    finally { clearTimeout(to); }
     if (!res.ok) throw 0;
     const j = await res.json();
     WX.temp = Math.round(j.current.temperature_2m); WX.code = j.current.weather_code; WX.wind = Math.round(j.current.wind_speed_10m);
@@ -723,8 +726,7 @@ function sunRenderTicker() {
   // якщо весь текст і так влазить у смугу — рух не потрібен: вимикаємо анімацію
   // й ховаємо другу (дублюючу) копію тексту, щоб вона не «вилазила» збоку
   const sp0 = spans[0];
-  const fits = sp0 && sp0.scrollWidth <= w.clientWidth;
-  w.classList.toggle('fit', fits);
+  if (sp0 && w.clientWidth > 0) w.classList.toggle('fit', sp0.scrollWidth <= w.clientWidth);   // при нульовій ширині (ще не відрендерено) лишаємо попередній стан, щоб не блимало
 }
 function sunTxt() { const t = $('#sun-t'); if (t) t.textContent = L(D.s.sun ? 'sw_on' : 'sw_off'); }
 let sunLast;
@@ -742,36 +744,78 @@ function sunGeoLabel(r) {
   if (r.country) parts.push(r.country);
   return parts.join(', ');
 }
-async function sunGeoSearch(q) {
-  const dl = $('#sun-city-list'); if (!dl) return;
-  if (!q || q.trim().length < 2) { dl.innerHTML = ''; SUN_GEO = {}; return; }
-  const seq = ++sunGeoSeq;
+async function sunGeoFetch(q, lang) {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
   try {
-    const lang = (D.s.lang || 'uk').slice(0, 2);
-    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.trim())}&count=8&language=${lang}&format=json`);
-    if (!res.ok || seq !== sunGeoSeq) return;
+    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=${lang}&format=json`, { signal: ac.signal });
+    if (!res.ok) return [];
     const j = await res.json();
+    return j.results || [];
+  } catch { return []; }
+  finally { clearTimeout(to); }
+}
+const sunGeoNorm = s => s.toLowerCase().replace(/['’ʼ]/g, '').replace(/[-\s]+/g, ' ').trim();
+async function sunGeoSearch(q, el, autofill) {
+  const dl = $('#sun-city-list'); if (!dl) return;
+  q = (q || '').trim();
+  if (q.length < 2) { dl.innerHTML = ''; SUN_GEO = {}; return; }
+  const seq = ++sunGeoSeq;
+  const lang = (D.s.lang || 'uk').slice(0, 2);
+  // невеликі села геосервіс іноді індексує з дефісом замість пробілу (чи навпаки) —
+  // тож якщо перший запит нічого не дав, пробуємо інші варіанти написання
+  const variants = [q];
+  if (/[\s-]/.test(q)) { variants.push(q.replace(/\s+/g, '-')); variants.push(q.replace(/-+/g, ' ')); }
+  let results = [];
+  for (const v of variants) {
+    results = await sunGeoFetch(v, lang);
     if (seq !== sunGeoSeq) return;
-    SUN_GEO = {}; dl.innerHTML = '';
-    (j.results || []).forEach(r => {
-      const label = sunGeoLabel(r);
-      SUN_GEO[label] = [r.latitude, r.longitude];
-      const opt = document.createElement('option'); opt.value = label; dl.appendChild(opt);
-    });
-  } catch { /* немає мережі чи сервіс недоступний — просто без підказок цього разу */ }
+    if (results.length) break;
+  }
+  // якщо мовою інтерфейсу нічого не знайшлося — деякі малі населені пункти в базі є лише з латинською/англійською назвою
+  if (!results.length && lang !== 'en') {
+    for (const v of variants) {
+      results = await sunGeoFetch(v, 'en');
+      if (seq !== sunGeoSeq) return;
+      if (results.length) break;
+    }
+  }
+  SUN_GEO = {}; dl.innerHTML = '';
+  results.forEach(r => {
+    const label = sunGeoLabel(r);
+    SUN_GEO[label] = [r.latitude, r.longitude];
+    const opt = document.createElement('option'); opt.value = label; dl.appendChild(opt);
+  });
+  // автодоповнення прямо в полі вводу: якщо перший знайдений варіант починається з того, що людина ввела,
+  // дописуємо решту назви і виділяємо її — достатньо просто продовжити друк або натиснути Enter, щоб прийняти
+  if (autofill && el && results.length && document.activeElement === el && el.value.trim() === q) {
+    const first = sunGeoLabel(results[0]);
+    if (sunGeoNorm(first).startsWith(sunGeoNorm(q)) && first.length > q.length) {
+      const start = el.value.length;
+      el.value = first;
+      el.setSelectionRange(start, first.length);
+    }
+  }
 }
 function sunCityPick(label) {
   const c = SUN_GEO[label]; if (!c) return;
   D.s.sunLat = c[0]; D.s.sunLon = c[1]; D.s.sunCity = label; D.s.sun = true; SUN.day = ''; WX.key = ''; save(); sunEval();
 }
 $('#sun-city-in').addEventListener('input', e => {
-  const v = e.target.value.trim();
+  const el = e.target, v = el.value.trim();
   if (SUN_GEO[v]) { sunCityPick(v); return; }   // вибір зі списку підказок (datalist теж шле 'input')
   clearTimeout(sunGeoTimer);
-  sunGeoTimer = setTimeout(() => sunGeoSearch(v), 350);
+  const insert = !e.inputType || e.inputType.startsWith('insert');   // автодоповнюємо лише коли людина друкує, не коли стирає
+  sunGeoTimer = setTimeout(() => sunGeoSearch(v, el, insert), 350);
 });
 $('#sun-city-in').addEventListener('change', e => { const v = e.target.value.trim(); if (SUN_GEO[v]) sunCityPick(v); });
-setInterval(() => { if (D.s && D.s.sun) sunRenderTicker(); }, 1200000);   // раз на ~20 хв — щоб і погода встигала оновлюватись (кеш у wxFetch все одно не дасть зайвих запитів)
+$('#sun-city-in').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const el = e.target;
+  if (el.selectionStart !== el.selectionEnd) el.setSelectionRange(el.value.length, el.value.length);   // Enter приймає автодоповнений текст
+  const v = el.value.trim();
+  if (SUN_GEO[v]) sunCityPick(v);
+});
+setInterval(() => { if (!document.hidden && D.s && D.s.sun) sunRenderTicker(); }, 1200000);   // раз на ~20 хв, і тільки поки вкладка активна — щоб не смикати мережу у фоні
 /* Автоочистка історії: малий ключ 'hc' читає фоновий скрипт; дозвіл «history» — необов'язковий, просимо при вмиканні */
 /* список сайтів, історія яких чиститься окремо від решти (повністю, незалежно від обраного періоду) */
 const hcNorm = v => { v = (v || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[\/?#:]/)[0]; return /^[a-z0-9\u0400-\u04ff-]+(\.[a-z0-9\u0400-\u04ff-]+)+$/.test(v) ? v : ''; };
